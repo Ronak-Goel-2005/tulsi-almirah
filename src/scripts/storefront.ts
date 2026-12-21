@@ -151,7 +151,8 @@ function updateFilters() {
     const widthMatches = selectedWidth === 'all' || width === selectedWidth;
     if (widthMatches) categoriesAtWidth.push(categories);
     if (styleMatches) widthsForStyle.push(width);
-    const searchMatches = (product.querySelector('h3')?.textContent || '').toLowerCase().includes(search.value.trim().toLowerCase());
+    const query = search.value.trim().toLowerCase();
+    const searchMatches = [product.dataset.modelName, product.querySelector('h3')?.textContent].some(name => name?.toLowerCase().includes(query));
     const hidden = !(styleMatches && widthMatches && searchMatches);
     if (product.hidden !== hidden) product.hidden = hidden;
     visible += Number(!hidden);
@@ -269,7 +270,7 @@ function enableModelDetails(dialog: HTMLDialogElement, products: NodeListOf<HTML
       return;
     }
     const { product, link } = details;
-    const model = product.querySelector('.product-copy :is(h3, h4)')!.textContent ?? '';
+    const model = product.dataset.modelName ?? '';
     const thumbnail = product.querySelector('img')!;
     const notes = product.querySelector<HTMLTemplateElement>('template[data-catalogue-page]')!;
     const { catalogueCode: code, catalogueSize: printedSize, interiorPhoto: interior, alternatePhoto, alternateCaption } = product.dataset;

@@ -47,14 +47,22 @@ const structuredData = {
     <Breadcrumbs items={breadcrumbs} label={hindi ? 'पेज का रास्ता' : 'Breadcrumb'} />
     <article class="buying-guide">
       <header class="catalogue-page-intro">
-        <a class="collection-jump" href={guidePath(hindi ? 'en' : 'hi')} lang={hindi ? 'en-IN' : 'hi-IN'}>
+        <a class="collection-jump" data-guide-language href={guidePath(hindi ? 'en' : 'hi')} lang={hindi ? 'en-IN' : 'hi-IN'}>
           {hindi ? 'Read in English' : 'हिंदी में पढ़ें'}
         </a>
         <h1>{heading}</h1>
         <p>{intro}</p>
       </header>
-      {sections.map(({ heading: sectionHeading, copy, links }) => (
+      <div class="guide-overview">
+        <div><p class="leaf-label">{hindi ? 'एक नज़र में' : 'At a glance'}</p><h2>{hindi ? 'अपनी जगह नापें' : 'Measure your space'}</h2><p>{hindi ? '36, 42 या 48 इंच' : '36, 42 or 48 inches'}</p><a class="collection-jump" href="/#collection">{hindi ? 'चौड़ाई की तुलना करें' : 'Compare widths'} →</a></div>
+        <div><img src="/assets/36-hero.webp" alt={hindi ? '36 हीरो अलमारी' : '36 Hero'} loading="lazy"><strong>36″</strong></div>
+        <div><img src="/assets/42-hero-mirror.webp" alt={hindi ? '42 हीरो मिरर अलमारी' : '42 Hero Mirror'} loading="lazy"><strong>42″</strong></div>
+        <div><img src="/assets/48-king.webp" alt={hindi ? '48 किंग अलमारी' : '48 King'} loading="lazy"><strong>48″</strong></div>
+      </div>
+      <div class="guide-steps">
+      {sections.map(({ heading: sectionHeading, copy, links }, index) => (
         <section>
+          <span class="guide-marker" aria-hidden="true"><span class="leaf-label"></span>{String(index + 1).padStart(2, '0')}</span>
           <h2>{sectionHeading}</h2>
           <p>{copy}</p>
           {links && (
@@ -64,7 +72,8 @@ const structuredData = {
           )}
         </section>
       ))}
-      <div class="actions">
+      </div>
+      <div class="actions guide-actions">
         <a class="button button-green" href={showroom.whatsapp}>{hindi ? 'WhatsApp पर पूछें' : 'Ask on WhatsApp'}</a>
         <a class="button button-outline" href={showroom.directions}>{hindi ? 'शोरूम का रास्ता देखें' : 'Get directions to the showroom'}</a>
       </div>

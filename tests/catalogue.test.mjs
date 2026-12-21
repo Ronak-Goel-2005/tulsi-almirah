@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildEnquiry, matchesFilter } from '../src/lib/catalogue.ts';
+import { products } from '../src/data/products.ts';
+import { translateHindi } from '../src/data/hindi.ts';
 
 const publish = process.env.SITE_DIR
   ? pathToFileURL(resolve(process.env.SITE_DIR) + '/')
@@ -165,12 +167,14 @@ test('the shared navigation gives visitors access to the catalogue links', async
     assert.ok(navigation, path || 'homepage');
     const home = path ? '/' : '';
     const guide = path === 'guides/steel-almirah/hi/' ? guidePaths[1] : guidePaths[0];
-    for (const href of [`${home}#collection`, `${home}#other-storage`, guide, ...categoryLinks]) {
+    for (const href of [`${home}#collection`, guide, ...categoryLinks]) {
       assert.ok(navigation.includes(`href="${href}"`), `${path || 'homepage'} links to ${href}`);
     }
     if (!path) {
-      assert.match(navigation, /href="\/collections\/steel-trunks-and-storage\/">Trunks and storage catalogue<\/a>/);
-      assert.match(navigation, /href="#other-storage">Storage on the homepage<\/a>/);
+      assert.match(navigation, /href="\/collections\/steel-trunks-and-storage\/">Storage<\/a>/);
+      const dropdown = navigation.match(/<details class="header-catalogue">([\s\S]*?)<\/details>/)?.[1];
+      assert.ok(dropdown);
+      assert.doesNotMatch(dropdown, /guides\/steel-almirah|steel-trunks-and-storage|other-storage/);
     }
   }
   for (const href of ['#other-storage', ...categoryLinks]) {
@@ -403,4 +407,17 @@ test('updated PDFs, section links, product detail links and shared showroom are 
     assert.ok(markup.includes('id="showroom"'), pagePath);
     assert.ok(markup.includes('maps.google.com/maps?'), pagePath);
   }
+});
+
+test('all product names, descriptions, notes and photos have Hindi translations', () => {
+  for (const product of products) {
+    for (const text of [product.name, product.type, product.description, product.catalogueNote, product.photo.alt, product.alternatePhoto?.caption].filter(Boolean)) {
+      const translated = translateHindi(text);
+      assert.notEqual(translated, text, product.id);
+      assert.match(translated, /[\u0900-\u097f]/, product.id);
+    }
+  }
+  assert.equal(translateHindi('5 models'), '5 मॉडल');
+  assert.equal(translateHindi('2 of 3 selected'), '3 में से 2 चुने गए');
+  assert.match(translateHindi('View in updated catalogue · Page 7 ↗'), /पृष्ठ 7/);
 });

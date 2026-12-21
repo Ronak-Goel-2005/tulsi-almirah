@@ -90,6 +90,15 @@ const structuredData = pageStructuredData ?? {
 <html lang={locale}>
 <head>
   <meta charset="utf-8">
+  <script is:inline>
+    try {
+      const savedTheme = localStorage.getItem('tulsi-theme');
+      document.documentElement.dataset.theme = savedTheme === 'dark' ? 'dark' : 'light';
+      const guide = location.pathname.match(/^\/guides\/steel-almirah\/(en|hi)\/?$/);
+      const lang = guide ? guide[1] : localStorage.getItem('tulsi-language');
+      if (lang === 'hi') document.documentElement.lang = 'hi-IN';
+    } catch {}
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content={description}>
   <meta name="robots" content="max-image-preview:large">
@@ -119,3 +128,7 @@ const structuredData = pageStructuredData ?? {
   <LeafDrift className="storefront-leaves" />
 </body>
 </html>
+
+<script>
+  import "../scripts/preferences";
+</script>

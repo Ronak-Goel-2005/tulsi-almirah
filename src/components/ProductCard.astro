@@ -20,6 +20,7 @@ const linkLabel = isStorage ? name.charAt(0).toLowerCase() + name.slice(1) : nam
   class="product"
   id={product.id}
   data-categories={product.categories.join(' ')}
+  data-model-name={name}
   data-width={!isStorage ? dimensions?.values[0] : undefined}
   data-catalogue-code={product.catalogueCode}
   data-catalogue-size={printedSize}

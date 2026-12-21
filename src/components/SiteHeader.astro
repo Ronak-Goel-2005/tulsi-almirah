@@ -17,24 +17,31 @@ const home = Astro.url.pathname === '/' ? '' : '/';
     <a class="brand" href={home || '#top'} aria-label={hindi ? 'तुलसी अलमारी का मुखपृष्ठ' : 'Tulsi Almirah home'}><img src="/assets/tulsi-logo.webp" width="138" height="83" alt={hindi ? 'तुलसी अलमारी' : showroom.name}></a>
     <nav aria-label={hindi ? 'मुख्य मेन्यू' : 'Main navigation'}>
       <a href={home || '#top'}>{hindi ? 'मुखपृष्ठ' : 'Home'}</a>
-      <a class="desktop-services" href={`${home}#services`}>{hindi ? 'सेवाएँ' : 'Services'}</a>
       <details class="header-catalogue">
         <summary>{hindi ? 'मॉडल' : 'Shop almirahs'}</summary>
         <ul class="header-catalogue-links">
           <li><a href={`${home}#collection`}>{hindi ? 'सभी अलमारियाँ' : 'All almirahs'}</a></li>
-          <li><a href={guidePath(hindi ? 'en' : 'hi')} lang={hindi ? 'en' : 'hi'}>{hindi ? 'English buying guide' : 'हिंदी में खरीदारी गाइड'}</a></li>
-          <li><a href={guidePath(hindi ? 'hi' : 'en')}>{hindi ? 'अलमारी खरीदने की गाइड' : 'Buying guide'}</a></li>
-          {collections.map(({ id, label, hindiLabel }) => (
+          {collections.filter(({ category }) => category !== 'storage').map(({ id, label, hindiLabel }) => (
             <li><a href={collectionPath(id)}>{hindi ? hindiLabel : label}</a></li>
           ))}
-          <li><a href={`${home}#other-storage`}>{hindi ? 'मुखपृष्ठ पर स्टोरेज के मॉडल' : 'Storage on the homepage'}</a></li>
         </ul>
       </details>
+      <a href="/collections/steel-trunks-and-storage/">{hindi ? 'स्टोरेज' : 'Storage'}</a>
       <a href="/catalogue/">{hindi ? 'कैटलॉग' : 'Catalogue'}</a>
       <a class="guide-nav" href={guidePath(hindi ? 'hi' : 'en')}>{hindi ? 'गाइड' : 'Buying guide'}</a>
       <a href="#showroom">{hindi ? 'शोरूम' : 'Showroom'}</a>
     </nav>
-    <a class="button button-light-outline header-call" href={showroom.whatsapp}>{hindi ? 'WhatsApp' : 'WhatsApp enquiry'}</a>
+    <div class="header-controls">
+      <div class="language-selector" role="group" aria-label={hindi ? 'भाषा चुनें' : 'Choose language'}>
+        <button type="button" data-language="en" aria-pressed={!hindi} lang="en" translate="no">EN</button>
+        <button type="button" data-language="hi" aria-pressed={hindi} lang="hi" translate="no">हिंदी</button>
+      </div>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label={hindi ? 'डार्क मोड' : 'Dark mode'}>
+        <svg class="theme-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14.5a8.5 8.5 0 0 1-11-11 8.5 8.5 0 1 0 11 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="theme-sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <a class="button header-call" href={showroom.whatsapp}>{hindi ? 'WhatsApp' : 'WhatsApp enquiry'}</a>
+    </div>
   </div>
 </header>
 
