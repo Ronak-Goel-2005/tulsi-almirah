@@ -1599,3 +1599,58 @@ dialog::backdrop { background: #14241bd9; }
 .product-detail-main-photo img {min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain}
 .gallery-options {display:flex}
 .gallery-option {flex:1 1 0}
+/* Detailed tulsi foliage sits below the raised product and storage cards. */
+.brand-filter-definitions {position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+:root[data-theme=dark] {
+  --paper:#233129; --surface:#2c3c32; --tint:#374c3d; --panel:#304238;
+  --nav-bg:#293a30; --ink:#f4f8f0; --muted:#d0ddcd; --green:#a5dfa9;
+  --forest:#2c6043; --line:#567060; --footer-bg:#2a3f32; --footer-ink:#eef5e9;
+  --photo-stage:#edf1e6;
+  --intro-bg:radial-gradient(ellipse at 50% 38%,#45614a 0%,#354c3b 48%,#24342a 100%);
+  --intro-ink:#f1f8ed; --intro-accent:#a5dfa9; --intro-line:#70917a;
+}
+[data-theme=dark] :is(.site-header .brand,.site-footer .brand) {background:transparent;padding:0;border-radius:0;isolation:auto;box-shadow:none}
+[data-theme=dark] :is(.site-header .brand img,.site-footer .brand img,.site-intro-logo) {filter:url(#tulsi-dark-logo);background:transparent;mix-blend-mode:normal;box-shadow:none;padding:0;border-radius:0}
+[data-theme=dark] .site-intro-logo {width:clamp(145px,26vw,248px)}
+[data-theme=dark] .hero {background:linear-gradient(125deg,#3d5841,#304837)}
+[data-theme=dark] .catalogue-page-intro {background:linear-gradient(120deg,#415e45,#374d3d)}
+[data-theme=dark] :is(.catalogue-cta,.catalogue-cover) {background:#335c42}
+[data-theme=dark] :is(.button-green,.header-call,.hero .hero-cta,.language-selector button[aria-pressed=true],.filters button[aria-pressed=true],.preview-photo[aria-pressed=true]) {background:#267647;border-color:#66b77a;color:#fff}
+[data-theme=dark] .gallery-option[aria-current=true] {background:#405c45}
+[data-theme=dark] :is(.header-catalogue-links a:hover,.theme-toggle:hover,.button-outline:hover,.close:hover) {background:#49634d}
+[data-theme=dark] .site-intro-plant {filter:brightness(1.6) saturate(1.2)}
+@media(prefers-reduced-motion:no-preference) {
+  /* The transparent fixed layer crosses the whole viewport; foreground cards form their own layer. */
+  .storefront-leaves {position:fixed;inset:0;z-index:1;--leaf-opacity:.64;--drift-duration:13s}
+  .site-footer,main > .collection,main > section > .wrap {position:relative;z-index:auto}
+  :is(.catalogue,.category-grid,.guide-overview,.guide-steps,.pdf-sections,.product-detail-photos,.product-detail-copy,.filter-bar,.trust-strip,.services-options,.custom-order,.showroom-map,.showroom-copy,.catalogue-feature,.catalogue-cta,.footer-inner) {position:relative;z-index:2}
+  :is(.product,.category-tile,.gallery-option,.service-option) {position:relative;z-index:2}
+  .storefront-leaves>span,.intro-leaves>span {display:block;background:transparent url('/assets/tulsi-leaf.svg') center/contain no-repeat;border-radius:0;box-shadow:none;aspect-ratio:55/36;filter:drop-shadow(0 1px 1px #274c3430);transform-origin:center}
+  .storefront-leaves>span::after,.intro-leaves>span::after {display:none}
+  .storefront-leaves>span {width:calc(var(--leaf-width) * 1.65);animation-name:tulsi-leaf-flow;animation-duration:calc(var(--drift-duration) + var(--leaf-time,0s));animation-timing-function:linear;animation-delay:calc((var(--drift-duration) + var(--leaf-time,0s)) * var(--phase))}
+  .storefront-leaves>:nth-child(3n) {--leaf-opacity:.53}
+  .intro-leaves {--leaf-opacity:.86;--drift-duration:6.6s}
+  .intro-leaves>span {width:calc(var(--leaf-width) * 1.45);animation-name:tulsi-leaf-flow;animation-timing-function:linear}
+  [data-theme=dark] .storefront-leaves {--leaf-opacity:.75}
+  [data-theme=dark] .storefront-leaves>:nth-child(3n) {--leaf-opacity:.64}
+  .storefront-leaves>:nth-child(17) {--from-x:66vw;--from-y:-3vh;--to-y:42vh;--phase:-.17;--leaf-width:29px;--leaf-time:1s;--spin:235deg}
+  .storefront-leaves>:nth-child(18) {--from-x:-4vw;--from-y:35vh;--to-y:83vh;--phase:-.41;--leaf-width:35px;--leaf-time:2s;--spin:-225deg}
+  .storefront-leaves>:nth-child(19) {--from-x:8vw;--from-y:-4vh;--to-y:53vh;--phase:-.67;--leaf-width:25px;--leaf-time:3s;--spin:215deg}
+  .storefront-leaves>:nth-child(20) {--from-x:-3vw;--from-y:77vh;--to-y:88vh;--phase:-.33;--leaf-width:30px;--leaf-time:1s;--spin:-180deg}
+  @keyframes tulsi-leaf-flow {
+    0% {opacity:0;transform:translate3d(var(--from-x,-3rem),var(--from-y,-3rem),0) rotate(-16deg) scale(.88) rotateY(12deg)}
+    11% {opacity:var(--leaf-opacity)}
+    25% {transform:translate3d(calc(var(--from-x,-3rem) + (100vw - var(--from-x,-3rem)) * .25),calc(var(--from-y,-3rem) + (var(--to-y) - var(--from-y,-3rem)) * .25 + 4vh),0) rotate(48deg) scale(.98) rotateY(30deg)}
+    49% {transform:translate3d(calc(var(--from-x,-3rem) + (100vw - var(--from-x,-3rem)) * .5),calc(var(--from-y,-3rem) + (var(--to-y) - var(--from-y,-3rem)) * .5 - 3vh),0) rotate(120deg) scale(.92) rotateY(10deg)}
+    74% {transform:translate3d(calc(var(--from-x,-3rem) + (100vw - var(--from-x,-3rem)) * .75),calc(var(--from-y,-3rem) + (var(--to-y) - var(--from-y,-3rem)) * .75 + 4vh),0) rotate(210deg) scale(1.02) rotateY(28deg)}
+    87% {opacity:var(--leaf-opacity)}
+    100% {opacity:0;transform:translate3d(calc(100vw + 3rem),var(--to-y),0) rotate(var(--spin,260deg)) scale(.87) rotateY(12deg)}
+  }
+}
+@media (max-width:760px) and (prefers-reduced-motion:no-preference) {
+ .storefront-leaves {--leaf-opacity:.53;--drift-duration:15s}
+ [data-theme=dark] .storefront-leaves {--leaf-opacity:.66}
+ .storefront-leaves>span {width:calc(var(--leaf-width) * 1.35)}
+ .storefront-leaves>:nth-child(3n) {--leaf-opacity:.44}
+ [data-theme=dark] .storefront-leaves>:nth-child(3n) {--leaf-opacity:.54}
+}

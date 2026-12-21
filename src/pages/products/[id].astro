@@ -99,16 +99,6 @@ const structuredData = {
           {dimensions && <p>Printed size {size} / {dimensions.catalogueSuffix}. The number after the slash is unlabelled in the brochure.</p>}
           <p>September 2025 catalogue, page {product.cataloguePage}.</p><p><a class="collection-jump" href={`/catalogue/interactive.pdf#page=${catalogueEditionPages[product.id]}`} target="_blank" rel="noopener">View in updated catalogue · Page {catalogueEditionPages[product.id]} ↗</a></p>
         </section>
-        {relatedModels.length > 0 && (
-          <section aria-labelledby="related-models-heading">
-            <h2 id="related-models-heading">Similar models</h2>
-            <ul class="related-models">
-              {relatedModels.map((model) => (
-                <li><a class="collection-jump" href={productPath(model.id)}>{model.name}{isAlmirah ? ' Steel Almirah' : ''}</a></li>
-              ))}
-            </ul>
-          </section>
-        )}
         <ul class="collection-links">
           {otherCollections.map(({ id, label }) => <li><a class="collection-jump" href={collectionPath(id)}>{label}</a></li>)}
           <li><a class="collection-jump" href={isAlmirah ? '/#collection' : '/#other-storage'}>
@@ -147,7 +137,12 @@ const structuredData = {
         )}
       </div>
     </div>
-  <section class="catalogue-page-models related-products"><h2>Explore similar models</h2><div class="catalogue">{relatedModels.map(model => <ProductCard product={model} heading="h3" />)}</div></section>
+    {relatedModels.length > 0 && (
+      <section class="catalogue-page-models related-products" aria-labelledby="related-models-heading">
+        <h2 id="related-models-heading">Explore similar models</h2>
+        <div class="catalogue">{relatedModels.map(model => <ProductCard product={model} heading="h3" />)}</div>
+      </section>
+    )}
   </main>
   <SiteFooter />
 </StorefrontLayout>

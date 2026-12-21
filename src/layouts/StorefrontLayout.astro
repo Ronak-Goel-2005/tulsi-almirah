@@ -123,6 +123,15 @@ const structuredData = pageStructuredData ?? {
   <script type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')}></script>
 </head>
 <body id="top">
+  <svg class="brand-filter-definitions" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- The dark-theme logo keeps the original outline and removes the white background. -->
+      <filter id="tulsi-dark-logo" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="0.12 -1.08 0.08 0 1  0 -0.18 0 0 1  0 -0.78 0.08 0 1  -1 0 0 0 1"/>
+        <feComposite in2="SourceAlpha" operator="in"/>
+      </filter>
+    </defs>
+  </svg>
   <slot />
   <CompareModels />
   <LeafDrift className="storefront-leaves" />

@@ -318,7 +318,7 @@ test('every model has a canonical page with unique metadata and a sitemap entry'
     const data = JSON.parse(page.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
     const breadcrumb = data['@graph'].find((entry) => entry['@type'] === 'BreadcrumbList');
     assert.equal(breadcrumb.itemListElement.at(-1).item, canonical);
-    const gallery = page.match(/<div class="product-detail-photos">([\s\S]*?)<\/div>\s*<\/div>\s*<section/)[1];
+    const gallery = page.split('<div class="product-detail-photos">')[1].split(/<section class="catalogue-page-models related-products"|<\/main>/)[0];
     const galleryImages = [...new Set([...gallery.matchAll(/<img\s+src="([^"]+)"/g)].map(([, src]) => new URL(src, home).href))];
     const imageUrls = [...sitemapEntries.get(canonical).matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(([, url]) => url);
     assert.deepEqual(imageUrls, galleryImages, id);
@@ -373,14 +373,15 @@ test('the buying guides stay reachable through collections and their language sw
   }
 });
 
-test('similar models are linked from product pages without JavaScript', async () => {
+test('similar models appear once in the related product cards without JavaScript', async () => {
   for (const [id, expected] of [
     ['42-dressing', '48-classic'],
     ['steel-trunk-1150-b', 'steel-trunk-1050-b'],
     ['two-door-display-cabinet', 'glass-door-storage-cabinet'],
   ]) {
     const page = await read(`products/${id}/index.html`);
-    const related = page.match(/<section aria-labelledby="related-models-heading">([\s\S]*?)<\/section>/)?.[1];
+    const related = page.match(/<section class="catalogue-page-models related-products" aria-labelledby="related-models-heading">([\s\S]*?)<\/section>/)?.[1];
+    assert.doesNotMatch(page, /class="related-models"/);
     assert.ok(related?.includes(`href="/products/${expected}/"`), id);
     assert.ok(!related.includes(`href="/products/${id}/"`), id);
   }
