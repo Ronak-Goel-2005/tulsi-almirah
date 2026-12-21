@@ -119,26 +119,31 @@ const structuredData = {
 
       <div class="product-detail-photos">
         <figure class="product-detail-photo product-detail-main-photo" data-gallery-main>
-          <a href={photoUrl}>
+          <a href={photoUrl} aria-label="View full-size photo" data-gallery-full>
             <img src={photoUrl} alt={photo.alt} width={photo.width} height={photo.height} fetchpriority="high">
           </a>
-          <figcaption>{interiorPhoto ? 'Front view' : 'Catalogue photo'}</figcaption>
+          <figcaption aria-live="polite">{interiorPhoto ? 'Front view' : 'Catalogue photo'}</figcaption>
+          <a class="gallery-enlarge" href={photoUrl} data-gallery-enlarge>View full-size photo ↗</a>
         </figure>
-        {interiorPhoto && (
-          <figure class="product-detail-photo gallery-thumb">
-            <a href={`/${interiorPhoto}`}>
-              <img src={`/${interiorPhoto}`} alt={`Tulsi ${name} almirah, open view`} loading="lazy">
+        {(interiorPhoto || alternatePhoto) && (
+          <div class="gallery-options" role="group" aria-label="Product photo views">
+            <a class="gallery-option" href={photoUrl} data-gallery-option data-gallery-caption="Front view" data-gallery-alt={photo.alt} aria-current="true">
+              <img src={photoUrl} alt="" loading="lazy">
+              <span>Front view</span>
             </a>
-            <figcaption>Inside view</figcaption>
-          </figure>
-        )}
-        {alternatePhoto && (
-          <figure class="product-detail-photo gallery-thumb">
-            <a href={`/${alternatePhoto.src}`}>
-              <img src={`/${alternatePhoto.src}`} alt={`Tulsi ${name}: ${alternatePhoto.caption}`} loading="lazy">
-            </a>
-            <figcaption>{alternatePhoto.caption}</figcaption>
-          </figure>
+            {interiorPhoto && (
+              <a class="gallery-option" href={`/${interiorPhoto}`} data-gallery-option data-gallery-caption="Inside view" data-gallery-alt={`Tulsi ${name} almirah, open view`} aria-current="false">
+                <img src={`/${interiorPhoto}`} alt="" loading="lazy">
+                <span>Inside view</span>
+              </a>
+            )}
+            {alternatePhoto && (
+              <a class="gallery-option" href={`/${alternatePhoto.src}`} data-gallery-option data-gallery-caption={alternatePhoto.caption} data-gallery-alt={`Tulsi ${name}: ${alternatePhoto.caption}`} aria-current="false">
+                <img src={`/${alternatePhoto.src}`} alt="" loading="lazy">
+                <span>{alternatePhoto.caption}</span>
+              </a>
+            )}
+          </div>
         )}
       </div>
     </div>
@@ -148,21 +153,30 @@ const structuredData = {
 </StorefrontLayout>
 
 <script>
-  const main = document.querySelector<HTMLElement>('[data-gallery-main]');
-  if (main) {
-    const mainImage = main.querySelector('img')!;
-    const mainLink = main.querySelector('a')!;
-    const mainCaption = main.querySelector('figcaption')!;
-    const gallery = main.parentElement!;
-    const front = document.createElement('button');
-    front.type = 'button'; front.className = 'gallery-front button button-outline'; front.textContent = 'Front view';
-    const original = {src:mainImage.src, alt:mainImage.alt, caption:mainCaption.textContent || 'Front view'};
-    function show(src:string, alt:string, caption:string) { mainImage.src=src; mainImage.alt=alt; mainLink.href=src; mainCaption.textContent=caption; }
-    front.addEventListener('click', () => show(original.src, original.alt, original.caption));
-    gallery.append(front);
-    gallery.querySelectorAll<HTMLElement>('.gallery-thumb').forEach(figure => {
-      const link=figure.querySelector('a')!; const image=figure.querySelector('img')!; const caption=figure.querySelector('figcaption')!;
-      link.addEventListener('click', event => { event.preventDefault(); show(image.src,image.alt,caption.textContent || 'Model view'); });
+  const main = document.querySelector<HTMLElement>('[data-gallery-main]')!;
+  const mainImage = main.querySelector('img')!;
+  const mainLink = main.querySelector<HTMLAnchorElement>('[data-gallery-full]')!;
+  const enlargeLink = main.querySelector<HTMLAnchorElement>('[data-gallery-enlarge]')!;
+  const mainCaption = main.querySelector('figcaption')!;
+  const options = [...document.querySelectorAll<HTMLAnchorElement>('[data-gallery-option]')];
+  options.forEach(option => {
+    option.addEventListener('click', event => {
+      // Modified clicks continue to open the original photo in a new tab.
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const source = option.getAttribute('href')!;
+      mainImage.src = source;
+      mainImage.alt = option.dataset.galleryAlt!;
+      mainLink.href = source;
+      enlargeLink.href = source;
+      mainCaption.textContent = option.dataset.galleryCaption!;
+      for (const candidate of options) {
+        candidate.setAttribute('aria-current', String(candidate === option));
+      }
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        mainImage.getAnimations().forEach(animation => animation.cancel());
+        mainImage.animate([{ opacity: .55, transform: 'scale(.98)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 240, easing: 'ease-out' });
+      }
     });
-  }
+  });
 </script>

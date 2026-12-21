@@ -126,6 +126,8 @@ export const hindi: Record<string, string> = {
   "Retry additional photo": "अतिरिक्त तस्वीर दोबारा लोड करें",
   "Retry": "दोबारा कोशिश करें",
   "Front view": "सामने का दृश्य",
+  "View full-size photo": "पूरे आकार में तस्वीर देखें",
+  "Product photo views": "मॉडल की तस्वीरें",
   "Open full product page": "मॉडल का पूरा पेज खोलें",
   "Ask on WhatsApp": "WhatsApp पर पूछें",
   "Call": "फ़ोन करें",

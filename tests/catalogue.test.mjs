@@ -216,7 +216,7 @@ test('the intro keeps its skip control and shows the manufacturing credentials',
   assert.ok(intro, 'intro skip button');
   assert.match(intro, /<span class="intro-brand">\s*<img class="site-intro-logo"[^>]*>\s*<span class="intro-credentials"/);
   assert.match(intro, /<span class="intro-skip"[^>]*>Skip intro<\/span>\s*$/);
-  assert.match(intro, /<img class="site-intro-logo" src="assets\/tulsi-logo.webp"/);
+  assert.match(intro, /<img class="site-intro-logo" src="\/assets\/tulsi-logo.webp"/);
   assert.match(intro, /A VNA Industries Product[\s\S]*<span>Made in India<\/span>/);
   assert.match(intro, /<span>ISO certified company<\/span>/);
 });
@@ -318,8 +318,8 @@ test('every model has a canonical page with unique metadata and a sitemap entry'
     const data = JSON.parse(page.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
     const breadcrumb = data['@graph'].find((entry) => entry['@type'] === 'BreadcrumbList');
     assert.equal(breadcrumb.itemListElement.at(-1).item, canonical);
-    const gallery = page.match(/<div class="product-detail-photos">([\s\S]*?)<\/div>/)[1];
-    const galleryImages = [...gallery.matchAll(/<img\s+src="([^"]+)"/g)].map(([, src]) => new URL(src, home).href);
+    const gallery = page.match(/<div class="product-detail-photos">([\s\S]*?)<\/div>\s*<\/div>\s*<section/)[1];
+    const galleryImages = [...new Set([...gallery.matchAll(/<img\s+src="([^"]+)"/g)].map(([, src]) => new URL(src, home).href))];
     const imageUrls = [...sitemapEntries.get(canonical).matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(([, url]) => url);
     assert.deepEqual(imageUrls, galleryImages, id);
     for (const image of imageUrls) await checkWebp(new URL(image).pathname.slice(1));
@@ -420,4 +420,18 @@ test('all product names, descriptions, notes and photos have Hindi translations'
   assert.equal(translateHindi('5 models'), '5 मॉडल');
   assert.equal(translateHindi('2 of 3 selected'), '3 में से 2 चुने गए');
   assert.match(translateHindi('View in updated catalogue · Page 7 ↗'), /पृष्ठ 7/);
+});
+
+test('model galleries present a selected front thumbnail only when other photos exist', async () => {
+  for (const product of products) {
+    const page = await read(`products/${product.id}/index.html`);
+    const choices = [...page.matchAll(/<a\b[^>]*\bdata-gallery-option\b[^>]*>/g)];
+    const expected = product.interiorPhoto || product.alternatePhoto ? 1 + Number(Boolean(product.interiorPhoto)) + Number(Boolean(product.alternatePhoto)) : 0;
+    assert.equal(choices.length, expected, product.id);
+    if (expected) {
+      assert.equal(choices.filter(([tag]) => tag.includes('aria-current="true"')).length, 1, product.id);
+      assert.ok(choices[0][0].includes(`href="/${product.photo.src}"`), product.id);
+    }
+    assert.ok(page.includes('data-gallery-enlarge'), product.id);
+  }
 });
