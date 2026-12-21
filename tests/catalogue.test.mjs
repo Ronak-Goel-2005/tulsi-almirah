@@ -292,7 +292,7 @@ test('every model has a canonical page with unique metadata and a sitemap entry'
   const home = html.match(/<link rel="canonical" href="([^"]+)">/)[1];
   const sitemap = await read('sitemap.xml');
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
-  const expected = [home, ...cards.map(([, id]) => `${home}products/${id}/`),
+  const expected = [home, `${home}catalogue/`, ...cards.map(([, id]) => `${home}products/${id}/`),
     ...Object.keys(collections).map((id) => `${home}collections/${id}/`),
     ...guidePaths.map((path) => new URL(path, home).href)];
   assert.deepEqual(locations.slice().sort(), expected.sort());
@@ -339,7 +339,7 @@ test('collection pages list the correct products and link back from each model',
     assert.ok(page.includes(`<link rel="canonical" href="${canonical}">`), slug);
     const models = cards.filter(([, , categories]) => matchesFilter(categories, category));
     const expected = models.map(([, id]) => `/products/${id}/`);
-    assert.deepEqual([...page.matchAll(/href="(\/products\/[^"/]+\/)"/g)].map(([, href]) => href), expected, slug);
+    assert.deepEqual([...new Set([...page.matchAll(/href="(\/products\/[^"/]+\/)"/g)].map(([, href]) => href))], expected, slug);
     const data = JSON.parse(page.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
     const list = data['@graph'].find((entry) => entry['@type'] === 'ItemList');
     assert.deepEqual(list.itemListElement.map(({ url }) => url), expected.map((href) => new URL(href, home).href));
@@ -379,5 +379,28 @@ test('similar models are linked from product pages without JavaScript', async ()
     const related = page.match(/<section aria-labelledby="related-models-heading">([\s\S]*?)<\/section>/)?.[1];
     assert.ok(related?.includes(`href="/products/${expected}/"`), id);
     assert.ok(!related.includes(`href="/products/${id}/"`), id);
+  }
+});
+test('updated PDFs, section links, product detail links and shared showroom are published', async () => {
+  const page = await read('catalogue/index.html');
+  for (const file of ['interactive.pdf', 'offline.pdf']) {
+    const pdf = await readFile(new URL(`catalogue/${file}`, publish));
+    assert.equal(pdf.toString('ascii', 0, 4), '%PDF');
+    assert.ok(page.includes(`href="/catalogue/${file}"`));
+  }
+  for (const pageNumber of [2, 3, 5, 9, 15, 16, 17]) {
+    assert.ok(page.includes(`href="/catalogue/interactive.pdf#page=${pageNumber}"`));
+  }
+  for (const [, id] of cards) {
+    const modelPage = await read(`products/${id}/index.html`);
+    assert.match(modelPage, /href="\/catalogue\/interactive\.pdf#page=\d+"/);
+    assert.ok(modelPage.includes('id="showroom"'));
+    assert.ok(modelPage.includes('id="compare-dialog"'));
+    assert.ok(modelPage.includes(`data-compare value="${id}"`));
+  }
+  for (const pagePath of ['catalogue/index.html', ...guidePaths.map(path => path.slice(1) + 'index.html'), ...Object.keys(collections).map(id => `collections/${id}/index.html`)]) {
+    const markup = await read(pagePath);
+    assert.ok(markup.includes('id="showroom"'), pagePath);
+    assert.ok(markup.includes('maps.google.com/maps?'), pagePath);
   }
 });

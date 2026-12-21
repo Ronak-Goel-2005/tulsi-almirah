@@ -1,0 +1,27 @@
+---
+import StorefrontLayout from '../layouts/StorefrontLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+const sections = [
+  { page:2, title:'Contents' }, { page:3, title:'36-inch almirahs' }, { page:5, title:'42-inch almirahs' }, { page:9, title:'48-inch almirahs' }, { page:15, title:'Steel trunks' }, { page:16, title:'Other storage' }, { page:17, title:'About VNA Industries' },
+];
+---
+<StorefrontLayout title="Tulsi Almirah Catalogue | VNA Industries" description="Open or download the complete 17-page Tulsi Almirah catalogue with 20 steel furniture designs, photos and dimensions.">
+  <SiteHeader />
+  <main class="wrap catalogue-page" id="main" tabindex="-1">
+    <Breadcrumbs items={[{name:'Home',path:'/'},{name:'Catalogue',path:'/catalogue/'}]} />
+    <header class="catalogue-page-intro botanical"><h1>Your complete Tulsi catalogue</h1><p>Browse every design, share a model or save the PDF for later.</p></header>
+    <section class="catalogue-feature">
+      <div class="catalogue-cover"><img src="/catalogue/pdf-page-1.png" alt="Tulsi Almirah catalogue cover"></div>
+      <div class="catalogue-feature-copy"><p class="leaf-label">September 2025 collection · Updated PDF edition</p><h2>Tulsi steel furniture catalogue</h2><p>17 pages covering 12 almirahs, two steel trunks and six other storage designs, with product photos, dimensions and manufacturer information.</p>
+        <div class="actions"><a class="button button-green" href="/catalogue/interactive.pdf" target="_blank" rel="noopener">Open interactive PDF ↗</a><a class="button button-outline" href="/catalogue/offline.pdf" download>Download offline PDF ↓</a></div>
+        <p>Use the interactive edition to navigate between sections and open individual model pages.</p>
+      </div>
+    </section>
+    <section class="catalogue-page-models"><h2>Jump to a section</h2><div class="pdf-sections">
+      {sections.map(({page,title}) => <a href={`/catalogue/interactive.pdf#page=${page}`} target="_blank" rel="noopener"><img src={`/catalogue/pdf-page-${page}.png`} alt={`${title} catalogue preview`} loading="lazy"><strong>{title} ↗</strong><span>Page {page}</span></a>)}
+    </div></section>
+  </main>
+  <SiteFooter />
+</StorefrontLayout>

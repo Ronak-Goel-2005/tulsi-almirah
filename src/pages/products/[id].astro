@@ -1,4 +1,6 @@
 ---
+import { catalogueEditionPages } from '../../data/catalogue-edition';
+import ProductCard from '../../components/ProductCard.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
@@ -70,7 +72,7 @@ const structuredData = {
 
     <div class="product-detail-grid">
       <div class="product-detail-copy">
-        <p class="product-type">{product.type}</p>
+        <p class="product-type leaf-label">{product.type}</p>
         <h1>{heading}</h1>
         <p class="product-detail-description">{product.description}</p>
 
@@ -88,14 +90,14 @@ const structuredData = {
 
         <div class="actions">
           <a class="button button-green" href={productEnquiry(name, catalogueCode, isAlmirah)}>Ask on WhatsApp</a>
-          <a class="button button-outline" href={`tel:${showroom.phone}`}>Call the shop</a>
+          <a class="button button-outline" href={`tel:${showroom.phone}`}>Call the shop</a><label class="compare-choice"><input type="checkbox" data-compare value={product.id}> Compare this model</label>
         </div>
 
         <section class="product-detail-notes" aria-labelledby="catalogue-heading">
           <h2 id="catalogue-heading">Catalogue notes</h2>
           <p>{product.catalogueNote}</p>
           {dimensions && <p>Printed size {size} / {dimensions.catalogueSuffix}. The number after the slash is unlabelled in the brochure.</p>}
-          <p>September 2025 catalogue, page {product.cataloguePage}.</p>
+          <p>September 2025 catalogue, page {product.cataloguePage}.</p><p><a class="collection-jump" href={`/catalogue/interactive.pdf#page=${catalogueEditionPages[product.id]}`} target="_blank" rel="noopener">View in updated catalogue · Page {catalogueEditionPages[product.id]} ↗</a></p>
         </section>
         {relatedModels.length > 0 && (
           <section aria-labelledby="related-models-heading">
@@ -116,14 +118,14 @@ const structuredData = {
       </div>
 
       <div class="product-detail-photos">
-        <figure class="product-detail-photo product-detail-main-photo">
+        <figure class="product-detail-photo product-detail-main-photo" data-gallery-main>
           <a href={photoUrl}>
             <img src={photoUrl} alt={photo.alt} width={photo.width} height={photo.height} fetchpriority="high">
           </a>
           <figcaption>{interiorPhoto ? 'Front view' : 'Catalogue photo'}</figcaption>
         </figure>
         {interiorPhoto && (
-          <figure class="product-detail-photo">
+          <figure class="product-detail-photo gallery-thumb">
             <a href={`/${interiorPhoto}`}>
               <img src={`/${interiorPhoto}`} alt={`Tulsi ${name} almirah, open view`} loading="lazy">
             </a>
@@ -131,7 +133,7 @@ const structuredData = {
           </figure>
         )}
         {alternatePhoto && (
-          <figure class="product-detail-photo">
+          <figure class="product-detail-photo gallery-thumb">
             <a href={`/${alternatePhoto.src}`}>
               <img src={`/${alternatePhoto.src}`} alt={`Tulsi ${name}: ${alternatePhoto.caption}`} loading="lazy">
             </a>
@@ -140,6 +142,27 @@ const structuredData = {
         )}
       </div>
     </div>
+  <section class="catalogue-page-models related-products"><h2>Explore similar models</h2><div class="catalogue">{relatedModels.map(model => <ProductCard product={model} heading="h3" />)}</div></section>
   </main>
   <SiteFooter />
 </StorefrontLayout>
+
+<script>
+  const main = document.querySelector<HTMLElement>('[data-gallery-main]');
+  if (main) {
+    const mainImage = main.querySelector('img')!;
+    const mainLink = main.querySelector('a')!;
+    const mainCaption = main.querySelector('figcaption')!;
+    const gallery = main.parentElement!;
+    const front = document.createElement('button');
+    front.type = 'button'; front.className = 'gallery-front button button-outline'; front.textContent = 'Front view';
+    const original = {src:mainImage.src, alt:mainImage.alt, caption:mainCaption.textContent || 'Front view'};
+    function show(src:string, alt:string, caption:string) { mainImage.src=src; mainImage.alt=alt; mainLink.href=src; mainCaption.textContent=caption; }
+    front.addEventListener('click', () => show(original.src, original.alt, original.caption));
+    gallery.append(front);
+    gallery.querySelectorAll<HTMLElement>('.gallery-thumb').forEach(figure => {
+      const link=figure.querySelector('a')!; const image=figure.querySelector('img')!; const caption=figure.querySelector('figcaption')!;
+      link.addEventListener('click', event => { event.preventDefault(); show(image.src,image.alt,caption.textContent || 'Model view'); });
+    });
+  }
+</script>

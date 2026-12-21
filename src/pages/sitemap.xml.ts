@@ -8,6 +8,7 @@ export const GET: APIRoute = ({ site }) => {
   const xmlUrl = (path: string) => new URL(path, site).href.replaceAll('&', '&amp;');
   const pages = [
     '/',
+    '/catalogue/',
     ...collections.map(({ id }) => collectionPath(id)),
     ...(Object.keys(guides) as GuideLanguage[]).map(guidePath),
   ];

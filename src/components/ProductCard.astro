@@ -28,7 +28,7 @@ const linkLabel = isStorage ? name.charAt(0).toLowerCase() + name.slice(1) : nam
   data-alternate-caption={alternatePhoto?.caption}
 >
   <div class="product-image">
-    <img src={`/${photo.src}`} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async">
+    <a class="product-photo-link" href={productPath(product.id)} aria-label={`View ${name} details`}><img src={`/${photo.src}`} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async"></a>
     {interiorPhoto && (
       <button class="preview-photo" type="button" data-preview-photo aria-pressed="false" hidden>Inside view</button>
     )}
@@ -39,6 +39,6 @@ const linkLabel = isStorage ? name.charAt(0).toLowerCase() + name.slice(1) : nam
     {size && <p class="product-size">{isStorage ? size : `${size}''`}</p>}
     <p class="product-description">{product.description}</p>
     <template data-catalogue-page={product.cataloguePage}>{product.catalogueNote}</template>
-    <a class="model-button" href={productPath(product.id)} data-view-model>View {linkLabel}</a>
+    <div class="product-card-actions"><a class="model-button" href={productPath(product.id)} data-view-model>View {linkLabel}</a><label class="compare-choice"><input type="checkbox" data-compare value={product.id}> Compare</label></div>
   </div>
 </article>

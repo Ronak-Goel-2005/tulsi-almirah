@@ -1,0 +1,23 @@
+---
+import { showroom } from '../data/showroom';
+const { hindi = false } = Astro.props;
+---
+<section id="showroom" class="showroom" aria-labelledby="showroom-heading">
+  <div class="wrap showroom-inner">
+    <div class="showroom-copy">
+      <p class="leaf-label">{hindi ? 'हिंड, शामली' : 'Hind, Shamli'}</p>
+      <h2 id="showroom-heading">{hindi ? 'तुलसी शोरूम में आएँ' : 'Visit our showroom in Shamli'}</h2>
+      <p>{hindi ? 'अलमारियों के रंग, ताले और अंदर की बनावट देखें। कीमत, फिटिंग और डिलीवरी के लिए संपर्क करें।' : 'See finishes, locks and storage layouts in person. Call ahead to check prices, availability, fitting and delivery.'}</p>
+      <address>{showroom.streetAddress}, {showroom.locality}, {showroom.district}<br>{showroom.region} {showroom.postalCode}</address>
+      <p>{hindi ? 'खुलने का समय' : 'Opening hours'} <time datetime="10:00">10 am</time>–<time datetime="18:00">6 pm</time></p>
+      <div class="actions">
+        <a class="button button-green" href={showroom.directions}>{hindi ? 'रास्ता देखें' : 'Get directions'}</a>
+        <a class="button button-outline" href={`tel:${showroom.phone}`}>{hindi ? 'फ़ोन करें' : `Call ${showroom.phoneLabel}`}</a>
+      </div>
+    </div>
+    <div class="showroom-map">
+      <iframe title={hindi ? 'तुलसी शोरूम का Google Maps नक्शा' : 'Google Maps showing Tulsi Almirah showroom'} src={`https://maps.google.com/maps?q=${showroom.latitude},${showroom.longitude}&z=15&output=embed`} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <a href={showroom.maps} target="_blank" rel="noopener">{hindi ? 'Google Maps में देखें' : 'View on Google Maps ↗'}</a>
+    </div>
+  </div>
+</section>

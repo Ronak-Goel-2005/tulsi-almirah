@@ -1,14 +1,12 @@
 ---
 import { getImage, Image } from 'astro:assets';
 import heroImage from '../assets/hero-showroom.webp';
-import LeafDrift from '../components/LeafDrift.astro';
 import ModelDialog from '../components/ModelDialog.astro';
 import ProductCard from '../components/ProductCard.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteIntro from '../components/SiteIntro.astro';
 import { products } from '../data/products';
-import { showroom } from '../data/showroom';
 import StorefrontLayout from '../layouts/StorefrontLayout.astro';
 import { matchesFilter } from '../lib/catalogue';
 
@@ -49,12 +47,12 @@ const widthFilters = [
     <section class="hero" aria-labelledby="hero-heading">
       <div class="wrap hero-inner">
         <div class="hero-copy">
-          <p class="hero-location">Hind, Shamli</p>
-          <h1 id="hero-heading">Steel almirahs<br>made for home.</h1>
-          <p class="hero-description">VNA Industries designs and makes Tulsi almirahs in-house in India, with everyday use in mind. They’re built from new Tata Prime CRC steel sheets shaped by CNC machinery, with roomy interiors, a durable powder-coated finish and branded locks.</p>
+          <p class="hero-location leaf-label">Built in Shamli, made for everyday life</p>
+          <h1 id="hero-heading">Strong steel.<br>Beautiful homes.</h1>
+          <p class="hero-description">Find the right Tulsi almirah for your space. Made in India by VNA Industries using Tata Prime CRC steel, practical interiors and a durable powder-coated finish.</p>
           <div class="actions">
-            <a class="button button-lime hero-cta" href="#collection">Browse the collection</a>
-            <a class="hero-showroom" href="#showroom">Visit the showroom</a>
+            <a class="button button-lime hero-cta" href="#collection">Explore almirahs →</a>
+            <a class="button button-outline" href="/catalogue/">View catalogue</a>
           </div>
         </div>
       </div>
@@ -71,10 +69,11 @@ const widthFilters = [
       </figure>
     </section>
 
+    <div class="wrap"><div class="trust-strip"><div><strong>Tata Prime CRC</strong><span>New steel sheets</span></div><div><strong>Powder-coated</strong><span>Durable finish</span></div><div><strong>CNC manufactured</strong><span>Made in-house</span></div><div><strong>Custom orders</strong><span>Enquire for your space</span></div></div></div>
     <section id="services" class="shop-services" aria-labelledby="services-heading">
       <div class="wrap services-inner">
         <div class="services-intro">
-          <h2 id="services-heading">Almirahs and services</h2>
+          <h2 id="services-heading">Made for your space</h2>
           <a class="button button-green" href="https://wa.me/917017226298?text=Hi%21%20I%E2%80%99d%20like%20to%20enquire%20about%20Tulsi%20almirahs%2C%20custom%20orders%20and%20wall%20fitting.">Enquire on WhatsApp</a>
         </div>
         <div class="services-options">
@@ -84,7 +83,7 @@ const widthFilters = [
           </div>
           <div class="service-option">
             <h3>Custom orders</h3>
-            <p>Need a custom almirah? Share the available width, depth and height, and tell us what you’d like to store.</p>
+            <p>Need a custom almirah? Share the available width, depth and height, and tell us what you’d like to store.</p><a class="collection-jump" href="#custom-order">Request a custom size →</a>
           </div>
           <div class="service-option">
             <h3>Wall fitting</h3>
@@ -93,12 +92,26 @@ const widthFilters = [
         </div>
       </div>
     </section>
+    <section class="wrap custom-order" id="custom-order" aria-labelledby="custom-heading">
+      <div><p class="leaf-label">Custom orders</p><h2 id="custom-heading">Tell us about your space</h2><p>Enter your measurements and storage needs to prepare a WhatsApp enquiry.</p></div>
+      <form id="custom-enquiry">
+        <div class="custom-measurements">
+          <label>Width (inches)<input name="width" type="number" min="1" required placeholder="42"></label>
+          <label>Depth (inches)<input name="depth" type="number" min="1" required placeholder="22"></label>
+          <label>Height (inches)<input name="height" type="number" min="1" required placeholder="78"></label>
+        </div>
+        <label>Storage needs<textarea name="needs" rows="2" placeholder="Hanging space, shelves, mirror…"></textarea></label>
+        <button class="button button-green" type="submit">Enquire on WhatsApp</button>
+      </form>
+    </section>
 
+    <section class="wrap category-section"><div class="collection-heading"><h2>Explore by style</h2></div><div class="category-grid">{[{name:"Two-door almirahs",id:"two-door-steel-almirahs",image:"36-hero.webp"},{name:"Three-door almirahs",id:"three-door-steel-almirahs",image:"48-king.webp"},{name:"Mirror & dressing",id:"mirrored-steel-almirahs",image:"42-dressing.webp"},{name:"Trunks & storage",id:"steel-trunks-and-storage",image:"catalogue/steel-trunk-1150-b.webp"}].map(item => <a class="category-tile" href={`/collections/${item.id}/`}><img src={`/assets/${item.image}`} alt={item.name} loading="lazy"><strong>{item.name}</strong><span>View collection →</span></a>)}</div></section>
     <section id="collection" class="collection wrap" aria-labelledby="collection-heading">
       <div class="collection-heading">
-        <h2 id="collection-heading">Find your almirah</h2>
+        <h2 id="collection-heading">Find storage for your home</h2><p>Explore the range by style or width.</p>
       </div>
       <div class="filter-bar" hidden>
+        <label class="model-search">Search models<input type="search" id="model-search" placeholder="Search by model name"></label>
         <div class="filter-group style-filter-group" role="group" aria-labelledby="filter-style-label">
           <span class="filter-label" id="filter-style-label">Style</span>
           <div class="filters flex flex-wrap gap-[.45rem]">
@@ -165,28 +178,7 @@ const widthFilters = [
       </div>
     </section>
 
-    <section id="showroom" class="showroom" aria-labelledby="showroom-heading">
-      <div class="wrap showroom-inner">
-        <div class="showroom-copy">
-          <h2 id="showroom-heading">Visit our showroom in Shamli</h2>
-          <p>See finishes, locks and storage layouts in person. Call ahead to check current prices, availability, fitting and delivery for your chosen product.</p>
-          <div class="actions">
-            <a class="button button-lime" href={showroom.directions}>Get directions</a>
-            <a class="button button-light-outline" href={`tel:${showroom.phone}`}>Call {showroom.phoneLabel}</a>
-          </div>
-        </div>
-        <div class="showroom-details">
-          <h3>Showroom address and hours</h3>
-          <address>{showroom.streetAddress}, {showroom.locality}, {showroom.district}<br>{showroom.region} {showroom.postalCode}</address>
-          <dl class="showroom-hours">
-            <dt>Opening hours</dt>
-            <dd><time datetime="10:00">10 am</time>–<time datetime="18:00">6 pm</time></dd>
-          </dl>
-          <a href={showroom.maps}>View on Google Maps</a>
-        </div>
-      </div>
-    </section>
-    <LeafDrift className="storefront-leaves" />
+    <div class="wrap"><section class="catalogue-cta"><div><h2>Take the entire collection with you.</h2><p>Browse our updated 17-page catalogue or save it for offline viewing.</p></div><a class="button button-lime" href="/catalogue/">Open catalogue →</a></section></div>
   </main>
 
   <SiteFooter />
@@ -196,4 +188,14 @@ const widthFilters = [
 
 <script>
   import '../scripts/storefront';
+</script>
+
+<script>
+  const customForm = document.querySelector<HTMLFormElement>('#custom-enquiry')!;
+  customForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(customForm);
+    const text = `Hi, I’d like to enquire about a custom Tulsi almirah. Width: ${data.get('width')} inches, depth: ${data.get('depth')} inches, height: ${data.get('height')} inches. Storage needs: ${data.get('needs') || 'Please advise.'}`;
+    window.location.href = `https://wa.me/917017226298?text=${encodeURIComponent(text)}`;
+  });
 </script>

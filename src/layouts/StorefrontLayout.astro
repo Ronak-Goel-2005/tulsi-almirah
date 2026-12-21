@@ -1,5 +1,7 @@
 ---
 import '../styles/storefront.css';
+import CompareModels from '../components/CompareModels.astro';
+import LeafDrift from '../components/LeafDrift.astro';
 import { showroom } from '../data/showroom';
 
 interface Props {
@@ -91,7 +93,7 @@ const structuredData = pageStructuredData ?? {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content={description}>
   <meta name="robots" content="max-image-preview:large">
-  <meta name="theme-color" content="#1a2a21">
+  <meta name="theme-color" content="#155d35">
   <title>{title}</title>
   <link rel="canonical" href={canonical}>
   {alternates.map(({ locale, path }) => <link rel="alternate" hreflang={locale} href={new URL(path, site).href}>)}
@@ -113,5 +115,7 @@ const structuredData = pageStructuredData ?? {
 </head>
 <body id="top">
   <slot />
+  <CompareModels />
+  <LeafDrift className="storefront-leaves" />
 </body>
 </html>

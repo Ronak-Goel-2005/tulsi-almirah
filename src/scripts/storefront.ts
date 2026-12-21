@@ -135,6 +135,7 @@ const catalogue = document.querySelector('#collection .catalogue')!;
 const almirahs = catalogue.querySelectorAll<HTMLElement>('.product');
 const filterStatus = document.querySelector('#filter-status')!;
 const clearFilters = filterBar.querySelector<HTMLButtonElement>('.filter-clear')!;
+const search = document.querySelector<HTMLInputElement>('#model-search')!;
 const filterEmpty = document.querySelector<HTMLElement>('.filter-empty')!;
 let selectedStyle = 'all';
 let selectedWidth = 'all';
@@ -150,7 +151,8 @@ function updateFilters() {
     const widthMatches = selectedWidth === 'all' || width === selectedWidth;
     if (widthMatches) categoriesAtWidth.push(categories);
     if (styleMatches) widthsForStyle.push(width);
-    const hidden = !(styleMatches && widthMatches);
+    const searchMatches = (product.querySelector('h3')?.textContent || '').toLowerCase().includes(search.value.trim().toLowerCase());
+    const hidden = !(styleMatches && widthMatches && searchMatches);
     if (product.hidden !== hidden) product.hidden = hidden;
     visible += Number(!hidden);
   }
@@ -168,7 +170,7 @@ function updateFilters() {
   }
 
   filterEmpty.hidden = visible > 0;
-  clearFilters.hidden = selectedStyle === 'all' && selectedWidth === 'all';
+  clearFilters.hidden = selectedStyle === 'all' && selectedWidth === 'all' && !search.value;
   const status = `${visible} ${visible === 1 ? 'model' : 'models'}`;
   if (filterStatus.textContent !== status) {
     filterStatus.textContent = status;
@@ -199,10 +201,12 @@ filterBar.addEventListener('click', (event) => {
 clearFilters.addEventListener('click', () => {
   selectedStyle = 'all';
   selectedWidth = 'all';
+  search.value = '';
   updateFilters();
   styleFilters[0].focus();
 });
 
+search.addEventListener('input', updateFilters);
 filterBar.hidden = false;
 almirahs.forEach(enableCardPreview);
 
