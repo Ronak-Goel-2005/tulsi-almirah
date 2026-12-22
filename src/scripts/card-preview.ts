@@ -1,34 +1,88 @@
 for (const product of document.querySelectorAll<HTMLElement>('.product[data-interior-photo]')) {
   const button = product.querySelector<HTMLButtonElement>('[data-preview-photo]');
-  const status = product.querySelector<HTMLElement>('[data-photo-view]');
   const front = product.querySelector<HTMLImageElement>('.product-image img');
   if (!button || !front) continue;
   const stage = button.closest('.product-image')!;
-  const interiorUrl = product.dataset.interiorPhoto!;
   const model = product.dataset.modelName!;
   let interior: HTMLImageElement | undefined;
-  button.addEventListener('click', async () => {
-    if (button.getAttribute('aria-busy') === 'true') return;
-    if (!interior) {
+  let pending: Promise<HTMLImageElement> | undefined;
+  let hovered = false;
+  let pinnedInside = false;
+  let suppressHover = false;
+
+  function wantsInside() {
+    return pinnedInside || (hovered && !suppressHover);
+  }
+
+  function updateButton(label: string) {
+    button!.textContent = label;
+    button!.setAttribute('aria-label', `${label} — ${model}`);
+  }
+
+  function render() {
+    const show = !!interior && wantsInside();
+    stage.classList.toggle('show-interior', show);
+    front!.setAttribute('aria-hidden', String(show));
+    interior?.setAttribute('aria-hidden', String(!show));
+    updateButton(show ? 'Front view' : 'Inside view');
+  }
+
+  async function update() {
+    if (!wantsInside() || interior) {
+      render();
+      return;
+    }
+    if (!pending) {
       const photo = new Image();
       photo.alt = `Tulsi ${model} almirah, open view`;
       photo.className = 'product-interior';
-      photo.setAttribute('aria-hidden','true');
-      button.setAttribute('aria-busy','true');
-      button.textContent = 'Loading…';
-      try { photo.src=interiorUrl; await photo.decode(); }
-      catch { button.textContent='Retry inside view'; return; }
-      finally {button.removeAttribute('aria-busy');}
-      interior=photo;front.after(photo);
+      photo.setAttribute('aria-hidden', 'true');
+      photo.decoding = 'async';
+      photo.src = product.dataset.interiorPhoto!;
+      pending = photo.decode().then(() => photo);
     }
-    const show = button.getAttribute('aria-pressed') !== 'true';
-    button.setAttribute('aria-pressed',String(show));
-    button.textContent=show?'Front view':'Inside view';
-    if (status) status.textContent = show ? 'Inside view' : 'Front view';
-    front.setAttribute('aria-hidden',String(show));
-    interior.setAttribute('aria-hidden',String(!show));
-    stage.classList.toggle('show-interior',show);
+    button!.setAttribute('aria-busy', 'true');
+    updateButton('Loading…');
+    try {
+      const photo = await pending;
+      if (!interior) {
+        interior = photo;
+        front!.after(photo);
+      }
+      render();
+    } catch {
+      pinnedInside = false;
+      suppressHover = hovered;
+      render();
+      updateButton('Retry inside view');
+    } finally {
+      pending = undefined;
+      button!.removeAttribute('aria-busy');
+    }
+  }
+
+  // Hover is temporary. A deliberate toggle can keep the inside photo open or
+  // switch back to the front even while the pointer remains on the card.
+  product.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    if (!matchMedia('(any-hover: hover)').matches) return;
+    hovered = true;
+    void update();
   });
-  button.hidden=false;
-  if (status) status.hidden = false;
+  product.addEventListener('pointerleave', () => {
+    hovered = false;
+    suppressHover = false;
+    render();
+  });
+  button.addEventListener('click', () => {
+    pinnedInside = !wantsInside();
+    suppressHover = hovered && !pinnedInside;
+    void update();
+  });
+  product.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !hovered || pinnedInside) return;
+    suppressHover = true;
+    render();
+  });
+  button.hidden = false;
 }

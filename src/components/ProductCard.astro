@@ -14,6 +14,9 @@ const isStorage = product.categories.includes('storage');
 const Heading = heading ?? (isStorage ? 'h4' : 'h3');
 const size = dimensions?.values.join(' × ');
 const printedSize = dimensions && `${size} / ${dimensions.catalogueSuffix}`;
+const photoSources = photo.thumbnail && `/${photo.thumbnail.src} ${photo.thumbnail.width}w, /${photo.src} ${photo.width}w`;
+const ratio = photo.width / photo.height;
+const photoSizes = photo.thumbnail && `(max-width: 760px) min(43vw, ${Math.round(ratio * 185)}px), min(30vw, ${Math.round(ratio * 390)}px)`;
 
 ---
 
@@ -33,10 +36,9 @@ const printedSize = dimensions && `${size} / ${dimensions.catalogueSuffix}`;
   data-alternate-caption={alternatePhoto?.caption}
 >
   <div class="product-image">
-    <a class="product-photo-link" href={productPath(product.id)} aria-label={`View ${name} details`}><img src={`/${photo.src}`} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async"></a>
+    <a class="product-photo-link" href={productPath(product.id)} aria-label={`View ${name} details`}><img src={`/${photo.src}`} alt={photo.alt} width={photo.width} height={photo.height} srcset={photoSources} sizes={photoSizes} loading="lazy" decoding="async"></a>
     {interiorPhoto && (
-      <span class="photo-view-status" data-photo-view hidden>Front view</span>
-      <button class="preview-photo" type="button" data-preview-photo aria-pressed="false" hidden>Inside view</button>
+      <button class="preview-photo" type="button" data-preview-photo aria-label={`Inside view — ${name}`} hidden>Inside view</button>
     )}
   </div>
   <div class="product-copy">
@@ -45,6 +47,6 @@ const printedSize = dimensions && `${size} / ${dimensions.catalogueSuffix}`;
     {size && <p class="product-size">{isStorage ? size : `${size}''`}</p>}
     <p class="product-description">{product.description}</p>
     <template data-catalogue-page={product.cataloguePage}>{product.catalogueNote}</template>
-    <div class="product-card-actions"><a class="model-button" href={productPath(product.id)} data-view-model aria-label={`View ${name} details`}>View details</a><label class="compare-choice"><input type="checkbox" data-compare value={product.id}> Compare</label></div>
+    <div class="product-card-actions"><a class="model-button" href={productPath(product.id)} data-view-model aria-label={`View details — ${name}`}>View details</a><label class="compare-choice"><input type="checkbox" data-compare value={product.id} aria-label={`Compare ${name}`}> Compare</label></div>
   </div>
 </article>

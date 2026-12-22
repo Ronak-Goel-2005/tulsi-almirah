@@ -1,5 +1,7 @@
 export const hindi: Record<string, string> = {
   "Steel Almirahs in Shamli | Tulsi Almirah Showroom": "शामली में स्टील की अलमारियाँ | तुलसी अलमारी शोरूम",
+  "Pause leaf animation": "पत्तियों का ऐनिमेशन रोकें",
+  "Resume leaf animation": "पत्तियों का ऐनिमेशन चालू करें",
   "Skip intro": "परिचय छोड़ें",
   "A VNA Industries Product": "वीएनए इंडस्ट्रीज़ का उत्पाद",
   "Made in India": "भारत में निर्मित",
@@ -307,6 +309,10 @@ for (const [name, translation] of Object.entries(modelNames)) {
   hindi[`View ${name.toLowerCase()}`] = `${translation} देखें`;
   hindi[`View ${name.charAt(0).toLowerCase() + name.slice(1)}`] = `${translation} देखें`;
   hindi[`View ${name} details`] = `${translation} की जानकारी देखें`;
+  hindi[`Compare ${name}`] = `${translation} की तुलना करें`;
+  for (const label of ["Inside view", "Front view", "Loading…", "Retry inside view", "View details", "Compare this model"]) {
+    hindi[`${label} — ${name}`] = `${hindi[label]} — ${translation}`;
+  }
   hindi[`${name} Steel Almirah`] = `${translation} स्टील अलमारी`;
   hindi[`Tulsi ${name} almirah, front view`] = `तुलसी ${translation} अलमारी, सामने का दृश्य`;
   hindi[`Tulsi ${name} almirah, open view`] = `तुलसी ${translation} अलमारी, खुला दृश्य`;

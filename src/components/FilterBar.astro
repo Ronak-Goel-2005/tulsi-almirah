@@ -23,7 +23,7 @@ const features = featureFilters.filter(({id}) => id === 'all' || models.some(mod
         <div class="filter-group" role="group" aria-labelledby="filter-width-label">
           <span class="filter-label" id="filter-width-label">Width</span>
           <div class="filters width-filters flex flex-wrap gap-[.45rem]">
-            {['all', ...widths.map(String)].map(width => <button type="button" data-width-filter={width} aria-label={width==='all' ? 'Any width' : `${width} inches`} aria-pressed={width==='all'?'true':'false'}>{width==='all' ? 'Any' : `${width}″`}<span class="filter-count" aria-hidden="true">{width==='all' ? models.length : models.filter(m=>String(m.dimensions?.values[0])===width).length}</span></button>)}
+            {['all', ...widths.map(String)].map(width => <button type="button" data-width-filter={width} aria-pressed={width==='all'?'true':'false'}>{width==='all' ? 'Any width' : `${width} inches`}<span class="filter-count" aria-hidden="true">{width==='all' ? models.length : models.filter(m=>String(m.dimensions?.values[0])===width).length}</span></button>)}
           </div>
         </div>
       )}

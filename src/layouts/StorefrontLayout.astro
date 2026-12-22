@@ -93,6 +93,7 @@ const structuredData = pageStructuredData ?? {
   <script is:inline>
     try {
       const savedTheme = localStorage.getItem('tulsi-theme');
+      if (localStorage.getItem('tulsi-leaf-motion') === 'paused') document.documentElement.dataset.leafMotion = 'paused';
       document.documentElement.dataset.theme = savedTheme === 'dark' ? 'dark' : 'light';
       const guide = location.pathname.match(/^\/guides\/steel-almirah\/(en|hi)\/?$/);
       const lang = guide ? guide[1] : localStorage.getItem('tulsi-language');

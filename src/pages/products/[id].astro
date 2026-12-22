@@ -76,6 +76,35 @@ const structuredData = {
         <h1>{heading}</h1>
         <p class="product-detail-description">{product.description}</p>
       </header>
+      <div class="product-detail-photos">
+        <figure class="product-detail-photo product-detail-main-photo" data-gallery-main>
+          <a href={photoUrl} aria-label="View full-size photo" data-gallery-full>
+            <img src={photoUrl} alt={photo.alt} width={photo.width} height={photo.height} fetchpriority="high">
+          </a>
+          <figcaption aria-live="polite">{interiorPhoto ? 'Front view' : 'Catalogue photo'}</figcaption>
+          <a class="gallery-enlarge" href={photoUrl} data-gallery-enlarge>View full-size photo ↗</a>
+        </figure>
+        {(interiorPhoto || alternatePhoto) && (
+          <div class="gallery-options" role="group" aria-label="Product photo views">
+            <a class="gallery-option" href={photoUrl} data-gallery-option data-gallery-caption="Front view" data-gallery-alt={photo.alt} aria-current="true">
+              <img src={photoUrl} alt="" loading="lazy" decoding="async">
+              <span>Front view</span>
+            </a>
+            {interiorPhoto && (
+              <a class="gallery-option" href={`/${interiorPhoto}`} data-gallery-option data-gallery-caption="Inside view" data-gallery-alt={`Tulsi ${name} almirah, open view`} aria-current="false">
+                <img src={`/${interiorPhoto}`} alt="" loading="lazy" decoding="async">
+                <span>Inside view</span>
+              </a>
+            )}
+            {alternatePhoto && (
+              <a class="gallery-option" href={`/${alternatePhoto.src}`} data-gallery-option data-gallery-caption={alternatePhoto.caption} data-gallery-alt={`Tulsi ${name}: ${alternatePhoto.caption}`} aria-current="false">
+                <img src={`/${alternatePhoto.src}`} alt="" loading="lazy" decoding="async">
+                <span>{alternatePhoto.caption}</span>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
       <div class="product-detail-copy">
 
         {(size || catalogueCode) && (
@@ -92,7 +121,7 @@ const structuredData = {
 
         <div class="actions">
           <a class="button button-green" href={productEnquiry(name, catalogueCode, isAlmirah)}>Ask on WhatsApp</a>
-          <a class="button button-outline" href={`tel:${showroom.phone}`}>Call the shop</a><label class="compare-choice"><input type="checkbox" data-compare value={product.id}> Compare this model</label>
+          <a class="button button-outline" href={`tel:${showroom.phone}`}>Call the shop</a><label class="compare-choice"><input type="checkbox" data-compare value={product.id} aria-label={`Compare this model — ${name}`}> Compare this model</label>
         </div>
 
         <section class="product-detail-notes" aria-labelledby="catalogue-heading">
@@ -109,35 +138,6 @@ const structuredData = {
         </ul>
       </div>
 
-      <div class="product-detail-photos">
-        <figure class="product-detail-photo product-detail-main-photo" data-gallery-main>
-          <a href={photoUrl} aria-label="View full-size photo" data-gallery-full>
-            <img src={photoUrl} alt={photo.alt} width={photo.width} height={photo.height} fetchpriority="high">
-          </a>
-          <figcaption aria-live="polite">{interiorPhoto ? 'Front view' : 'Catalogue photo'}</figcaption>
-          <a class="gallery-enlarge" href={photoUrl} data-gallery-enlarge>View full-size photo ↗</a>
-        </figure>
-        {(interiorPhoto || alternatePhoto) && (
-          <div class="gallery-options" role="group" aria-label="Product photo views">
-            <a class="gallery-option" href={photoUrl} data-gallery-option data-gallery-caption="Front view" data-gallery-alt={photo.alt} aria-current="true">
-              <img src={photoUrl} alt="" loading="lazy">
-              <span>Front view</span>
-            </a>
-            {interiorPhoto && (
-              <a class="gallery-option" href={`/${interiorPhoto}`} data-gallery-option data-gallery-caption="Inside view" data-gallery-alt={`Tulsi ${name} almirah, open view`} aria-current="false">
-                <img src={`/${interiorPhoto}`} alt="" loading="lazy">
-                <span>Inside view</span>
-              </a>
-            )}
-            {alternatePhoto && (
-              <a class="gallery-option" href={`/${alternatePhoto.src}`} data-gallery-option data-gallery-caption={alternatePhoto.caption} data-gallery-alt={`Tulsi ${name}: ${alternatePhoto.caption}`} aria-current="false">
-                <img src={`/${alternatePhoto.src}`} alt="" loading="lazy">
-                <span>{alternatePhoto.caption}</span>
-              </a>
-            )}
-          </div>
-        )}
-      </div>
     </div>
     {relatedModels.length > 0 && (
       <section class="catalogue-page-models related-products" aria-labelledby="related-models-heading">
@@ -171,7 +171,24 @@ const structuredData = {
     const next = (index+(dx<0?1:-1)+options.length)%options.length;
     options[next].click();
   }, {passive:true});
+  function selectAdjacent(event: KeyboardEvent, focusOption: boolean) {
+    if (options.length < 2) return;
+    const index = options.findIndex(option => option.getAttribute('aria-current') === 'true');
+    let next: number;
+    switch (event.key) {
+      case 'ArrowLeft': next = (index - 1 + options.length) % options.length; break;
+      case 'ArrowRight': next = (index + 1) % options.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = options.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    options[next].click();
+    if (focusOption) options[next].focus({ preventScroll: true });
+  }
+  mainLink.addEventListener('keydown', event => selectAdjacent(event, false));
   options.forEach(option => {
+    option.addEventListener('keydown', event => selectAdjacent(event, true));
     option.addEventListener('click', event => {
       // Modified clicks continue to open the original photo in a new tab.
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

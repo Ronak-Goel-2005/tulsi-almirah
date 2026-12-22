@@ -10,7 +10,7 @@ export interface Product {
   description: string;
   catalogueCode?: string;
   dimensions?: { values: readonly [number, number, number]; catalogueSuffix: number };
-  photo: { src: string; alt: string; width: number; height: number };
+  photo: { src: string; alt: string; width: number; height: number; thumbnail?: { src: string; width: number } };
   interiorPhoto?: string;
   alternatePhoto?: { src: string; caption: string };
   cataloguePage: number;
@@ -29,8 +29,9 @@ export const products: readonly Product[] = [
     photo: {
       src: "assets/42-hero.webp",
       alt: "Tulsi 42 Hero almirah, front view",
-      width: 350,
-      height: 535,
+      width: 255,
+      height: 551,
+      thumbnail: { src: "assets/42-hero-card.webp", width: 185 },
     },
     interiorPhoto: "assets/42-hero-inside.webp",
     alternatePhoto: {
@@ -51,8 +52,9 @@ export const products: readonly Product[] = [
     photo: {
       src: "assets/42-hero-mirror.webp",
       alt: "Tulsi 42 Hero Mirror almirah, front view",
-      width: 350,
-      height: 535,
+      width: 304,
+      height: 433,
+      thumbnail: { src: "assets/42-hero-mirror-card.webp", width: 280 },
     },
     interiorPhoto: "assets/42-hero-mirror-inside.webp",
     alternatePhoto: {
@@ -73,8 +75,9 @@ export const products: readonly Product[] = [
     photo: {
       src: "assets/48-king.webp",
       alt: "Tulsi 48 King almirah, front view",
-      width: 350,
-      height: 535,
+      width: 335,
+      height: 441,
+      thumbnail: { src: "assets/48-king-card.webp", width: 280 },
     },
     interiorPhoto: "assets/48-king-inside.webp",
     cataloguePage: 8,
@@ -91,8 +94,9 @@ export const products: readonly Product[] = [
     photo: {
       src: "assets/36-hero.webp",
       alt: "Tulsi 36 Hero almirah, front view",
-      width: 350,
-      height: 535,
+      width: 305,
+      height: 656,
+      thumbnail: { src: "assets/36-hero-card.webp", width: 186 },
     },
     interiorPhoto: "assets/36-hero-inside.webp",
     cataloguePage: 12,
@@ -109,8 +113,9 @@ export const products: readonly Product[] = [
     photo: {
       src: "assets/36-king.webp",
       alt: "Tulsi 36 King almirah, front view",
-      width: 350,
-      height: 535,
+      width: 276,
+      height: 595,
+      thumbnail: { src: "assets/36-king-card.webp", width: 186 },
     },
     interiorPhoto: "assets/36-king-inside.webp",
     cataloguePage: 13,
@@ -127,8 +132,9 @@ export const products: readonly Product[] = [
     photo: {
       src: "assets/42-king.webp",
       alt: "Tulsi 42 King almirah, front view",
-      width: 350,
-      height: 535,
+      width: 314,
+      height: 409,
+      thumbnail: { src: "assets/42-king-card.webp", width: 280 },
     },
     interiorPhoto: "assets/42-king-inside.webp",
     alternatePhoto: {
@@ -149,8 +155,9 @@ export const products: readonly Product[] = [
     photo: {
       src: "assets/42-dressing.webp",
       alt: "Tulsi 42 Dressing almirah, front view",
-      width: 350,
-      height: 535,
+      width: 306,
+      height: 545,
+      thumbnail: { src: "assets/42-dressing-card.webp", width: 225 },
     },
     interiorPhoto: "assets/42-dressing-inside.webp",
     alternatePhoto: {
@@ -171,8 +178,9 @@ export const products: readonly Product[] = [
     photo: {
       src: "assets/48-hero.webp",
       alt: "Tulsi 48 Hero almirah, front view",
-      width: 350,
-      height: 535,
+      width: 337,
+      height: 552,
+      thumbnail: { src: "assets/48-hero-card.webp", width: 244 },
     },
     interiorPhoto: "assets/48-hero-inside.webp",
     alternatePhoto: {
@@ -193,8 +201,9 @@ export const products: readonly Product[] = [
     photo: {
       src: "assets/48-hero-mirror.webp",
       alt: "Tulsi 48 Hero Mirror almirah, front view",
-      width: 350,
-      height: 535,
+      width: 302,
+      height: 520,
+      thumbnail: { src: "assets/48-hero-mirror-card.webp", width: 232 },
     },
     interiorPhoto: "assets/48-hero-mirror-inside.webp",
     alternatePhoto: {
@@ -215,8 +224,9 @@ export const products: readonly Product[] = [
     photo: {
       src: "assets/48-king-mirror.webp",
       alt: "Tulsi 48 King Mirror almirah, front view",
-      width: 350,
-      height: 535,
+      width: 335,
+      height: 534,
+      thumbnail: { src: "assets/48-king-mirror-card.webp", width: 251 },
     },
     interiorPhoto: "assets/48-king-mirror-inside.webp",
     cataloguePage: 9,
@@ -233,8 +243,9 @@ export const products: readonly Product[] = [
     photo: {
       src: "assets/48-classic-five-door.webp",
       alt: "Tulsi 48 Classic 5 Door almirah, front view",
-      width: 350,
-      height: 535,
+      width: 351,
+      height: 556,
+      thumbnail: { src: "assets/48-classic-five-door-card.webp", width: 253 },
     },
     interiorPhoto: "assets/48-classic-five-door-inside.webp",
     alternatePhoto: {
@@ -255,8 +266,9 @@ export const products: readonly Product[] = [
     photo: {
       src: "assets/48-classic.webp",
       alt: "Tulsi 48 Classic almirah, front view",
-      width: 350,
-      height: 535,
+      width: 344,
+      height: 547,
+      thumbnail: { src: "assets/48-classic-card.webp", width: 252 },
     },
     interiorPhoto: "assets/48-classic-inside.webp",
     alternatePhoto: {
@@ -279,6 +291,7 @@ export const products: readonly Product[] = [
       alt: "Cream steel trunk with its hinged lid open",
       width: 606,
       height: 290,
+      thumbnail: { src: "assets/catalogue/steel-trunk-1150-b-card.webp", width: 280 },
     },
     cataloguePage: 14,
     catalogueNote: "The catalogue shows this box from the front with its lid lifted. The specifications use the brochure’s printed box-size order.",
@@ -311,6 +324,7 @@ export const products: readonly Product[] = [
       alt: "Light grey steel locker with six doors in two rows",
       width: 422,
       height: 572,
+      thumbnail: { src: "assets/catalogue/six-door-locker-card.webp", width: 280 },
     },
     cataloguePage: 15,
     catalogueNote: "The photo shows three upper doors and three lower doors, each with its own handle and lock.",
@@ -326,6 +340,7 @@ export const products: readonly Product[] = [
       alt: "Narrow steel cabinet with four stacked drawers",
       width: 427,
       height: 576,
+      thumbnail: { src: "assets/catalogue/four-drawer-cabinet-card.webp", width: 280 },
     },
     cataloguePage: 15,
     catalogueNote: "The catalogue shows the lower two drawers partly open. Each drawer has a white rectangular fitting below its lock.",
@@ -341,6 +356,7 @@ export const products: readonly Product[] = [
       alt: "Tall, narrow steel cabinet with two panelled doors",
       width: 421,
       height: 567,
+      thumbnail: { src: "assets/catalogue/two-door-display-cabinet-card.webp", width: 280 },
     },
     cataloguePage: 15,
     catalogueNote: "The catalogue shows a dark cabinet with multiple rectangular display panels set into each door.",
@@ -356,6 +372,7 @@ export const products: readonly Product[] = [
       alt: "Freestanding steel rack with open shelves",
       width: 413,
       height: 565,
+      thumbnail: { src: "assets/catalogue/open-shelving-rack-card.webp", width: 280 },
     },
     cataloguePage: 15,
     catalogueNote: "The photo shows light uprights and blue lower shelves. The open frame gives access to the shelving from the front.",

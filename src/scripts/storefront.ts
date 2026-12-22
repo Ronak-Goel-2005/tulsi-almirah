@@ -79,7 +79,10 @@ const returningHome = navigation?.type === 'back_forward'
   || (navigation?.type === 'navigate' && referrer?.origin === location.origin);
 const landingAtTop = !location.hash || location.hash === '#top';
 
-if (motionPreference.matches && !returningHome && landingAtTop && !location.search) {
+let introSeen = false;
+try { introSeen = sessionStorage.getItem('tulsi-intro-seen') === 'true'; } catch {}
+if (motionPreference.matches && !returningHome && landingAtTop && !location.search && !introSeen && document.documentElement.dataset.leafMotion !== 'paused') {
+  try { sessionStorage.setItem('tulsi-intro-seen', 'true'); } catch {}
   const artwork = intro.querySelector<HTMLTemplateElement>('#intro-artwork')!;
   artwork.replaceWith(artwork.content);
   storefront.forEach((element) => { element.inert = true; });

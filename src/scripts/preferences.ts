@@ -6,6 +6,7 @@ const root = document.documentElement;
 const guideRoute = location.pathname.match(/^\/guides\/steel-almirah\/(en|hi)\/?$/);
 const languageKey = 'tulsi-language';
 const themeKey = 'tulsi-theme';
+const motionKey = 'tulsi-leaf-motion';
 const attributes = ['alt', 'title', 'aria-label', 'placeholder'] as const;
 
 function readPreference(key: string) {
@@ -132,6 +133,26 @@ document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
   theme = theme === 'dark' ? 'light' : 'dark';
   applyTheme();
 });
+const motionToggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
+if (motionToggle) {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function updateMotion() {
+    motionToggle!.hidden = reducedMotion.matches;
+    motionToggle!.textContent = root.dataset.leafMotion === 'paused' ? 'Resume leaf animation' : 'Pause leaf animation';
+  }
+  motionToggle.addEventListener('click', () => {
+    root.dataset.leafMotion = root.dataset.leafMotion === 'paused' ? 'running' : 'paused';
+    savePreference(motionKey, root.dataset.leafMotion);
+    updateMotion();
+  });
+  reducedMotion.addEventListener('change', updateMotion);
+  updateMotion();
+}
+function updateVisibility() {
+  root.toggleAttribute('data-page-hidden', document.hidden);
+}
+document.addEventListener('visibilitychange', updateVisibility);
+updateVisibility();
 applyLanguage();
 applyTheme();
 observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...attributes] });

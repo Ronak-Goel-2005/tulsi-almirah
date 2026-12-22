@@ -60,7 +60,7 @@ test('every almirah has two published WebP files and a link to its model page', 
     assert.ok(link[1].includes(`href="/products/${id}/"`), id);
     assert.ok(article.includes(`data-interior-photo="/assets/${id}-inside.webp"`), id);
     assert.equal(link[2], 'View details', id);
-    assert.ok(link[1].includes(`aria-label="View ${title} details"`), id);
+    assert.ok(link[1].includes(`aria-label="View details — ${title}"`), id);
     assert.ok(card.includes(`src="/assets/${id}.webp"`), id);
     for (const file of [`${id}.webp`, `${id}-inside.webp`]) {
       await checkWebp(`assets/${file}`);
