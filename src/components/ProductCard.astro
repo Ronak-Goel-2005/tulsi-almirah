@@ -1,5 +1,6 @@
 ---
 import type { Product } from '../data/products';
+import { productFeatures } from '../lib/product-filters';
 import { productPath } from '../lib/catalogue';
 
 interface Props {
@@ -13,7 +14,7 @@ const isStorage = product.categories.includes('storage');
 const Heading = heading ?? (isStorage ? 'h4' : 'h3');
 const size = dimensions?.values.join(' × ');
 const printedSize = dimensions && `${size} / ${dimensions.catalogueSuffix}`;
-const linkLabel = isStorage ? name.charAt(0).toLowerCase() + name.slice(1) : name;
+
 ---
 
 <article
@@ -21,6 +22,9 @@ const linkLabel = isStorage ? name.charAt(0).toLowerCase() + name.slice(1) : nam
   id={product.id}
   data-categories={product.categories.join(' ')}
   data-model-name={name}
+  data-model-type={product.type}
+  data-model-description={product.description}
+  data-features={productFeatures(product).join(' ')}
   data-width={!isStorage ? dimensions?.values[0] : undefined}
   data-catalogue-code={product.catalogueCode}
   data-catalogue-size={printedSize}
@@ -40,6 +44,6 @@ const linkLabel = isStorage ? name.charAt(0).toLowerCase() + name.slice(1) : nam
     {size && <p class="product-size">{isStorage ? size : `${size}''`}</p>}
     <p class="product-description">{product.description}</p>
     <template data-catalogue-page={product.cataloguePage}>{product.catalogueNote}</template>
-    <div class="product-card-actions"><a class="model-button" href={productPath(product.id)} data-view-model>View {linkLabel}</a><label class="compare-choice"><input type="checkbox" data-compare value={product.id}> Compare</label></div>
+    <div class="product-card-actions"><a class="model-button" href={productPath(product.id)} data-view-model aria-label={`View ${name} details`}>View details</a><label class="compare-choice"><input type="checkbox" data-compare value={product.id}> Compare</label></div>
   </div>
 </article>

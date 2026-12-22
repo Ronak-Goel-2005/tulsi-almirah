@@ -9,6 +9,7 @@ export const GET: APIRoute = ({ site }) => {
   const pages = [
     '/',
     '/catalogue/',
+    '/compare/',
     ...collections.map(({ id }) => collectionPath(id)),
     ...(Object.keys(guides) as GuideLanguage[]).map(guidePath),
   ];

@@ -71,10 +71,12 @@ const structuredData = {
     <Breadcrumbs items={breadcrumbs} />
 
     <div class="product-detail-grid">
-      <div class="product-detail-copy">
+      <header class="product-detail-heading">
         <p class="product-type leaf-label">{product.type}</p>
         <h1>{heading}</h1>
         <p class="product-detail-description">{product.description}</p>
+      </header>
+      <div class="product-detail-copy">
 
         {(size || catalogueCode) && (
           <dl class="model-specs">
@@ -144,7 +146,7 @@ const structuredData = {
       </section>
     )}
   </main>
-  <SiteFooter />
+  <SiteFooter enquiryUrl={productEnquiry(name,catalogueCode,isAlmirah)} />
 </StorefrontLayout>
 
 <script>
@@ -154,6 +156,21 @@ const structuredData = {
   const enlargeLink = main.querySelector<HTMLAnchorElement>('[data-gallery-enlarge]')!;
   const mainCaption = main.querySelector('figcaption')!;
   const options = [...document.querySelectorAll<HTMLAnchorElement>('[data-gallery-option]')];
+  let touchStart: {x:number; y:number} | undefined;
+  mainLink.addEventListener('touchstart', event => {
+    const touch = event.changedTouches[0];
+    touchStart = {x:touch.clientX,y:touch.clientY};
+  }, {passive:true});
+  mainLink.addEventListener('touchend', event => {
+    if (!touchStart || options.length < 2) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX-touchStart.x, dy = touch.clientY-touchStart.y;
+    touchStart = undefined;
+    if (Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(dy)*1.4) return;
+    const index = options.findIndex(option=>option.getAttribute('aria-current')==='true');
+    const next = (index+(dx<0?1:-1)+options.length)%options.length;
+    options[next].click();
+  }, {passive:true});
   options.forEach(option => {
     option.addEventListener('click', event => {
       // Modified clicks continue to open the original photo in a new tab.

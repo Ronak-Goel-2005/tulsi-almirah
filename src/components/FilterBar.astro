@@ -1,0 +1,46 @@
+---
+import type { Product } from '../data/products';
+import { almirahStyles, storageStyles, featureFilters, filterCount, productFeatures } from '../lib/product-filters';
+interface Props { models: readonly Product[]; mode?: 'home' | 'almirah' | 'storage'; }
+const { models, mode = 'almirah' } = Astro.props;
+const storage = mode === 'storage';
+const styles = (storage ? storageStyles : almirahStyles).filter(({id}) => id === 'all' || filterCount(models,id)>0);
+const widths = [...new Set(models.flatMap(({dimensions}) => dimensions ? [dimensions.values[0]] : []))].sort((a,b)=>a-b);
+const features = featureFilters.filter(({id}) => id === 'all' || models.some(model => productFeatures(model).includes(id)));
+---
+<div class="filter-bar" hidden data-mode={mode}>
+  <label class="model-search">{mode === 'home' ? 'Search all products' : 'Search models'}<input type="search" id="model-search" placeholder={mode === 'home' ? 'Search almirahs and storage…' : 'Search by model name'}></label>
+  <details class="filter-options" open>
+    <summary class="filter-summary">Filters <span class="filter-active-count" aria-hidden="true"></span><span class="filter-chevron" aria-hidden="true">⌄</span></summary>
+    <div class="filter-fields">
+      <div class="filter-group style-filter-group" role="group" aria-labelledby="filter-style-label">
+        <span class="filter-label" id="filter-style-label">{storage ? 'Storage type' : 'Style'}</span>
+        <div class="filters flex flex-wrap gap-[.45rem]">
+          {styles.map(({id,label}) => <button type="button" data-filter={id} aria-pressed={id==='all'?'true':'false'}>{label}<span class="filter-count" aria-hidden="true">{filterCount(models,id)}</span></button>)}
+        </div>
+      </div>
+      {!storage && (
+        <div class="filter-group" role="group" aria-labelledby="filter-width-label">
+          <span class="filter-label" id="filter-width-label">Width</span>
+          <div class="filters width-filters flex flex-wrap gap-[.45rem]">
+            {['all', ...widths.map(String)].map(width => <button type="button" data-width-filter={width} aria-label={width==='all' ? 'Any width' : `${width} inches`} aria-pressed={width==='all'?'true':'false'}>{width==='all' ? 'Any' : `${width}″`}<span class="filter-count" aria-hidden="true">{width==='all' ? models.length : models.filter(m=>String(m.dimensions?.values[0])===width).length}</span></button>)}
+          </div>
+        </div>
+      )}
+      {!storage && features.length > 1 && (
+        <div class="filter-group" role="group" aria-labelledby="filter-feature-label">
+          <span class="filter-label" id="filter-feature-label">Features</span>
+          <div class="filters flex flex-wrap gap-[.45rem]">
+            {features.map(({id,label}) => <button type="button" data-feature-filter={id} aria-pressed={id==='all'?'true':'false'}>{label}<span class="filter-count" aria-hidden="true">{id==='all' ? models.length : models.filter(m=>productFeatures(m).includes(id)).length}</span></button>)}
+          </div>
+        </div>
+      )}
+    </div>
+  </details>
+  <div class="filter-active-chips" aria-label="Active filters" hidden></div>
+  <div class="filter-results">
+    <p id="filter-status" role="status">{models.length} models</p>
+    <button type="button" class="filter-clear" hidden>Clear filters</button>
+  </div>
+</div>
+<div class="filter-empty" hidden><p>No products match these filters.</p><button type="button" class="button button-outline" data-reset-filters>Clear filters</button></div>

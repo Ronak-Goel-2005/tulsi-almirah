@@ -1,4 +1,4 @@
-import { matchesFilter, productEnquiry } from '../lib/catalogue';
+import { productEnquiry } from '../lib/catalogue';
 
 function preparePhoto(image: HTMLImageElement) {
   const figure = image.closest('figure')!;
@@ -36,46 +36,6 @@ function preparePhoto(image: HTMLImageElement) {
     image.removeAttribute('src');
     load(source);
   };
-}
-
-function enableCardPreview(product: HTMLElement) {
-  const button = product.querySelector<HTMLButtonElement>('[data-preview-photo]')!;
-  const stage = button.closest('.product-image')!;
-  const front = stage.querySelector('img')!;
-  const model = product.querySelector('h3')!.textContent ?? '';
-  const interiorUrl = product.dataset.interiorPhoto!;
-  let interior: HTMLImageElement | undefined;
-
-  button.addEventListener('click', async () => {
-    if (button.getAttribute('aria-busy') === 'true') return;
-    if (!interior) {
-      const photo = new Image();
-      photo.alt = `Tulsi ${model} almirah, open view`;
-      photo.className = 'product-interior';
-      photo.setAttribute('aria-hidden', 'true');
-      button.setAttribute('aria-busy', 'true');
-      button.textContent = 'Loading…';
-      try {
-        photo.src = interiorUrl;
-        await photo.decode();
-      } catch {
-        button.textContent = 'Retry inside view';
-        return;
-      } finally {
-        button.removeAttribute('aria-busy');
-      }
-      interior = photo;
-      front.after(photo);
-      button.textContent = 'Inside view';
-    }
-
-    const showInterior = button.getAttribute('aria-pressed') !== 'true';
-    button.setAttribute('aria-pressed', String(showInterior));
-    front.setAttribute('aria-hidden', String(showInterior));
-    interior.setAttribute('aria-hidden', String(!showInterior));
-    stage.classList.toggle('show-interior', showInterior);
-  });
-  button.hidden = false;
 }
 
 const intro = document.querySelector<HTMLButtonElement>('.site-intro')!;
@@ -119,7 +79,7 @@ const returningHome = navigation?.type === 'back_forward'
   || (navigation?.type === 'navigate' && referrer?.origin === location.origin);
 const landingAtTop = !location.hash || location.hash === '#top';
 
-if (motionPreference.matches && !returningHome && landingAtTop && !new URLSearchParams(location.search).has('model')) {
+if (motionPreference.matches && !returningHome && landingAtTop && !location.search) {
   const artwork = intro.querySelector<HTMLTemplateElement>('#intro-artwork')!;
   artwork.replaceWith(artwork.content);
   storefront.forEach((element) => { element.inert = true; });
@@ -127,89 +87,6 @@ if (motionPreference.matches && !returningHome && landingAtTop && !new URLSearch
   intro.hidden = false;
   introTimer = setTimeout(fadeIntro, 2500);
 }
-
-const filterBar = document.querySelector<HTMLElement>('.filter-bar')!;
-const styleFilters = filterBar.querySelectorAll<HTMLButtonElement>('[data-filter]');
-const widthFilters = filterBar.querySelectorAll<HTMLButtonElement>('[data-width-filter]');
-const catalogue = document.querySelector('#collection .catalogue')!;
-const almirahs = catalogue.querySelectorAll<HTMLElement>('.product');
-const filterStatus = document.querySelector('#filter-status')!;
-const clearFilters = filterBar.querySelector<HTMLButtonElement>('.filter-clear')!;
-const search = document.querySelector<HTMLInputElement>('#model-search')!;
-const filterEmpty = document.querySelector<HTMLElement>('.filter-empty')!;
-let selectedStyle = 'all';
-let selectedWidth = 'all';
-let filterAnimation: Animation | undefined;
-
-function updateFilters() {
-  const categoriesAtWidth: string[] = [];
-  const widthsForStyle: (string | undefined)[] = [];
-  let visible = 0;
-  for (const product of almirahs) {
-    const { categories = '', width } = product.dataset;
-    const styleMatches = matchesFilter(categories, selectedStyle);
-    const widthMatches = selectedWidth === 'all' || width === selectedWidth;
-    if (widthMatches) categoriesAtWidth.push(categories);
-    if (styleMatches) widthsForStyle.push(width);
-    const query = search.value.trim().toLowerCase();
-    const searchMatches = [product.dataset.modelName, product.querySelector('h3')?.textContent].some(name => name?.toLowerCase().includes(query));
-    const hidden = !(styleMatches && widthMatches && searchMatches);
-    if (product.hidden !== hidden) product.hidden = hidden;
-    visible += Number(!hidden);
-  }
-
-  for (const button of styleFilters) {
-    const style = button.dataset.filter!;
-    button.setAttribute('aria-pressed', String(style === selectedStyle));
-    button.querySelector('.filter-count')!.textContent = String(categoriesAtWidth.filter((categories) => matchesFilter(categories, style)).length);
-  }
-  for (const button of widthFilters) {
-    const width = button.dataset.widthFilter!;
-    button.setAttribute('aria-pressed', String(width === selectedWidth));
-    const count = width === 'all' ? widthsForStyle.length : widthsForStyle.filter((value) => value === width).length;
-    button.querySelector('.filter-count')!.textContent = String(count);
-  }
-
-  filterEmpty.hidden = visible > 0;
-  clearFilters.hidden = selectedStyle === 'all' && selectedWidth === 'all' && !search.value;
-  const status = `${visible} ${visible === 1 ? 'model' : 'models'}`;
-  if (filterStatus.textContent !== status) {
-    filterStatus.textContent = status;
-    filterStatus.getAnimations().forEach((animation) => animation.cancel());
-    if (motionPreference.matches) {
-      filterStatus.animate(
-        [{ opacity: .6, transform: 'translateY(3px)' }, { opacity: 1, transform: 'translateY(0)' }],
-        { duration: 180, easing: 'ease-out' },
-      );
-    }
-  }
-  filterAnimation?.cancel();
-  if (visible && motionPreference.matches) {
-    filterAnimation = catalogue.animate(
-      [{ opacity: 0.65, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
-      { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-    );
-  }
-}
-
-filterBar.addEventListener('click', (event) => {
-  const button = (event.target as Element).closest<HTMLButtonElement>('[data-filter], [data-width-filter]');
-  if (!button || button.getAttribute('aria-pressed') === 'true') return;
-  if (button.dataset.filter) selectedStyle = button.dataset.filter;
-  else selectedWidth = button.dataset.widthFilter!;
-  updateFilters();
-});
-clearFilters.addEventListener('click', () => {
-  selectedStyle = 'all';
-  selectedWidth = 'all';
-  search.value = '';
-  updateFilters();
-  styleFilters[0].focus();
-});
-
-search.addEventListener('input', updateFilters);
-filterBar.hidden = false;
-almirahs.forEach(enableCardPreview);
 
 const dialog = document.querySelector<HTMLDialogElement>('#model-dialog')!;
 if (typeof dialog.showModal === 'function') {
@@ -240,18 +117,7 @@ function enableModelDetails(dialog: HTMLDialogElement, products: NodeListOf<HTML
   for (const product of products) {
     const link = product.querySelector<HTMLAnchorElement>('[data-view-model]')!;
     models.set(product.id, { product, link });
-    link.addEventListener('click', (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      history.pushState({ catalogueModel: product.id }, '', modelUrl(product.id));
-      syncModel();
-    });
-  }
 
-  function modelUrl(id: string) {
-    const url = new URL(location.href);
-    url.searchParams.set('model', id);
-    return url;
   }
 
   function syncModel() {

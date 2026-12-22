@@ -59,8 +59,8 @@ test('every almirah has two published WebP files and a link to its model page', 
     assert.ok(link, `${id} needs a link that works without JavaScript`);
     assert.ok(link[1].includes(`href="/products/${id}/"`), id);
     assert.ok(article.includes(`data-interior-photo="/assets/${id}-inside.webp"`), id);
-    assert.ok(link[2].includes(title), id);
-    assert.ok(!link[1].includes('aria-label'), id);
+    assert.equal(link[2], 'View details', id);
+    assert.ok(link[1].includes(`aria-label="View ${title} details"`), id);
     assert.ok(card.includes(`src="/assets/${id}.webp"`), id);
     for (const file of [`${id}.webp`, `${id}-inside.webp`]) {
       await checkWebp(`assets/${file}`);
@@ -296,7 +296,7 @@ test('every model has a canonical page with unique metadata and a sitemap entry'
   const home = html.match(/<link rel="canonical" href="([^"]+)">/)[1];
   const sitemap = await read('sitemap.xml');
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
-  const expected = [home, `${home}catalogue/`, ...cards.map(([, id]) => `${home}products/${id}/`),
+  const expected = [home, `${home}catalogue/`, `${home}compare/`, ...cards.map(([, id]) => `${home}products/${id}/`),
     ...Object.keys(collections).map((id) => `${home}collections/${id}/`),
     ...guidePaths.map((path) => new URL(path, home).href)];
   assert.deepEqual(locations.slice().sort(), expected.sort());
@@ -400,7 +400,7 @@ test('updated PDFs, section links, product detail links and shared showroom are 
     const modelPage = await read(`products/${id}/index.html`);
     assert.match(modelPage, /href="\/catalogue\/interactive\.pdf#page=\d+"/);
     assert.ok(modelPage.includes('id="showroom"'));
-    assert.ok(modelPage.includes('id="compare-dialog"'));
+    assert.ok(modelPage.includes('href="/compare/"'));
     assert.ok(modelPage.includes(`data-compare value="${id}"`));
   }
   for (const pagePath of ['catalogue/index.html', ...guidePaths.map(path => path.slice(1) + 'index.html'), ...Object.keys(collections).map(id => `collections/${id}/index.html`)]) {
@@ -434,5 +434,19 @@ test('model galleries present a selected front thumbnail only when other photos 
       assert.ok(choices[0][0].includes(`href="/${product.photo.src}"`), product.id);
     }
     assert.ok(page.includes('data-gallery-enlarge'), product.id);
+  }
+});
+
+test('the shared comparison page and catalogue controls are available', async () => {
+  const page = await read('compare/index.html');
+  assert.ok(page.includes('data-comparison-page'));
+  assert.ok(page.includes('id="compare-content"'));
+  assert.ok(page.includes('id="compare-copy"'));
+  assert.ok(page.includes('id="compare-share"'));
+  assert.ok(html.includes('Search all products'));
+  assert.ok(html.includes('data-feature-filter="drawers"'));
+  for (const slug of Object.keys(collections)) {
+    const markup = await read(`collections/${slug}/index.html`);
+    assert.ok(markup.includes('class="filter-bar"'), slug);
   }
 });

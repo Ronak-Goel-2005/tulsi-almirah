@@ -1,79 +1,20 @@
 ---
 import { products } from '../data/products';
-import { productPath } from '../lib/catalogue';
-const models = products.map(p => ({ id:p.id, name:p.name, type:p.type, photo:'/'+p.photo.src, size:p.dimensions ? p.dimensions.values.join(' × ') + (p.categories.includes('storage') ? ' (catalogue order)' : ' in') : undefined, code:p.catalogueCode, description:p.description, interior:p.interiorPhoto ? '/'+p.interiorPhoto : undefined, link:productPath(p.id) }));
+import { productPath, productEnquiry } from '../lib/catalogue';
+import { productFeatures } from '../lib/product-filters';
+const models = products.map(p => ({
+  id:p.id, name:p.name, type:p.type, photo:'/'+p.photo.src, dimensions:p.dimensions?.values,
+  storage:p.categories.includes('storage'), code:p.catalogueCode, description:p.description,
+  features:productFeatures(p), mirror:p.categories.includes('mirror'), interior:p.interiorPhoto ? '/'+p.interiorPhoto : undefined,
+  link:productPath(p.id), enquiry:productEnquiry(p.name,p.catalogueCode,!p.categories.includes('storage'))
+}));
 ---
 <div class="compare-tray" hidden>
   <span id="compare-count" role="status"></span>
-  <button class="button button-green" id="compare-open" type="button">Compare models</button>
+  <a class="button button-green" id="compare-open" href="/compare/" aria-disabled="true">Compare models</a>
   <button class="compare-clear" type="button" id="compare-clear">Clear</button>
 </div>
-<dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title">
-  <header><h2 id="compare-title">Compare models</h2><button class="button button-outline" id="compare-close" type="button">Close</button></header>
-  <div id="compare-content"></div><a id="compare-share" class="button button-green" target="_blank" rel="noopener">Share shortlisted models on WhatsApp</a>
-</dialog>
 <script type="application/json" id="compare-data" set:html={JSON.stringify(models).replaceAll('<','\\u003c')}></script>
 <script>
-  type Model = {id:string; name:string; type:string; photo:string; size?:string; code?:string; description:string; interior?:string; link:string};
-  const models:Model[] = JSON.parse(document.getElementById('compare-data')!.textContent!);
-  const byId = new Map(models.map(model => [model.id, model]));
-  const tray = document.querySelector<HTMLElement>('.compare-tray')!;
-  const count = document.getElementById('compare-count')!;
-  const open = document.querySelector<HTMLButtonElement>('#compare-open')!;
-  const dialog = document.querySelector<HTMLDialogElement>('#compare-dialog')!;
-  const content = document.getElementById('compare-content')!;
-  const key = 'tulsi-compare-v1';
-  let selected:string[] = [];
-  try {
-    const stored:unknown = JSON.parse(localStorage.getItem(key) || '[]');
-    if (Array.isArray(stored)) selected = [...new Set(stored.filter((id):id is string => typeof id === 'string' && byId.has(id)))].slice(0,3);
-  } catch {}
-  const controls = () => [...document.querySelectorAll<HTMLInputElement>('[data-compare]')];
-  function sync() {
-    controls().forEach(control => {
-      control.checked = selected.includes(control.value);
-      control.disabled = !control.checked && selected.length === 3;
-    });
-    tray.hidden = selected.length === 0;
-    count.textContent = `${selected.length} of 3 selected`;
-    open.disabled = selected.length < 2;
-    try { localStorage.setItem(key, JSON.stringify(selected)); } catch {}
-    if (dialog.open) render();
-  }
-  function node(tag:string, text?:string) {
-    const element = document.createElement(tag);
-    if (text) element.textContent = text;
-    return element;
-  }
-  function render() {
-    content.replaceChildren();
-    const grid = node('div');
-    grid.className = 'compare-grid';
-    grid.style.setProperty('--compare-columns', String(selected.length));
-    for (const id of selected) {
-      const model = byId.get(id)!;
-      const card = node('article');
-      const link = document.createElement('a'); link.href = model.link;
-      const image = document.createElement('img'); image.src = model.photo; image.alt = model.name;
-      link.append(image, node('h3', model.name));
-      card.append(link, node('p', model.type), node('strong', model.size || 'Ask showroom for dimensions'), node('p', model.code ? `Code: ${model.code}` : 'Ask showroom for code'), node('p', model.description));
-      if (model.interior) { const inside = document.createElement('img'); inside.src = model.interior; inside.alt = `${model.name} interior`; card.append(inside); }
-      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'button button-outline'; remove.textContent = 'Remove'; remove.addEventListener('click', () => { selected = selected.filter(value => value !== id); sync(); if (selected.length < 2) dialog.close(); });
-      card.append(remove); grid.append(card);
-    }
-    content.append(grid);
-    const share = document.querySelector<HTMLAnchorElement>('#compare-share')!;
-    const text = selected.map(id => { const model = byId.get(id)!; return `${model.name}: ${new URL(model.link, location.origin).href}`; }).join('\n');
-    share.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
-  }
-  document.addEventListener('change', event => {
-    const control = event.target;
-    if (!(control instanceof HTMLInputElement) || !control.matches('[data-compare]')) return;
-    selected = control.checked && selected.length < 3 ? [...new Set([...selected,control.value])] : selected.filter(id => id !== control.value);
-    sync();
-  });
-  open.addEventListener('click', () => { render(); dialog.showModal(); });
-  document.getElementById('compare-close')!.addEventListener('click', () => dialog.close());
-  document.getElementById('compare-clear')!.addEventListener('click', () => { selected = []; sync(); });
-  sync();
+  import '../scripts/compare';
 </script>

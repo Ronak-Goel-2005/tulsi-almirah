@@ -2,6 +2,7 @@
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CollectionLinks from '../../components/CollectionLinks.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import FilterBar from '../../components/FilterBar.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import { collections, collectionPath } from '../../data/collections';
@@ -65,7 +66,8 @@ const structuredData = {
     </header>
 
     <section class="catalogue-page-models" aria-labelledby="models-heading">
-      <h2 id="models-heading">Compare models</h2>
+      <h2 id="models-heading">Explore models</h2>
+      <FilterBar models={models} mode={collection.category === 'storage' ? 'storage' : 'almirah'} />
       <div class="catalogue">
         {models.map((product) => <ProductCard product={product} heading="h3" />)}
       </div>
@@ -78,3 +80,7 @@ const structuredData = {
   </main>
   <SiteFooter />
 </StorefrontLayout>
+
+<script>
+  import "../../scripts/catalogue-filters";
+</script>

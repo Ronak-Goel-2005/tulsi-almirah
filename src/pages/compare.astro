@@ -1,0 +1,26 @@
+---
+import StorefrontLayout from '../layouts/StorefrontLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+<StorefrontLayout title="Compare Tulsi Almirahs | Tulsi Almirah" description="Compare Tulsi model dimensions, features and interiors side by side.">
+  <SiteHeader />
+  <main class="wrap catalogue-page" id="main" tabindex="-1" data-comparison-page>
+    <Breadcrumbs items={[{name:'Home',path:'/'},{name:'Compare models',path:'/compare/'}]} />
+    <header class="catalogue-page-intro"><h1>Compare models</h1><p>Compare up to three products, check their dimensions and share your shortlist.</p></header>
+    <section class="comparison-section" aria-labelledby="comparison-heading">
+      <div class="comparison-header"><h2 id="comparison-heading">Your selection</h2><span id="comparison-count" role="status"></span><a class="button button-outline" href="/#collection">Add models</a></div>
+      <div id="comparison-empty" hidden><p>Choose at least two models to compare.</p><a class="button button-green" href="/#collection">Browse almirahs</a></div>
+      <p class="comparison-scroll-hint">Swipe or scroll horizontally to see every model.</p>
+      <div id="compare-content" class="comparison-scroll" tabindex="0" role="region" aria-label="Model comparison"></div>
+      <div class="comparison-actions" hidden>
+        <button type="button" class="button button-outline" id="compare-copy">Copy comparison link</button>
+        <a id="compare-share" class="button button-green" target="_blank" rel="noopener">Share comparison on WhatsApp</a>
+        <button type="button" class="filter-clear" id="comparison-clear">Clear selection</button>
+        <span id="comparison-feedback" role="status"></span>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</StorefrontLayout>

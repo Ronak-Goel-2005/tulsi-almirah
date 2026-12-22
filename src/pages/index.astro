@@ -2,13 +2,13 @@
 import { getImage, Image } from 'astro:assets';
 import heroImage from '../assets/hero-showroom.webp';
 import ModelDialog from '../components/ModelDialog.astro';
+import FilterBar from '../components/FilterBar.astro';
 import ProductCard from '../components/ProductCard.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteIntro from '../components/SiteIntro.astro';
 import { products } from '../data/products';
 import StorefrontLayout from '../layouts/StorefrontLayout.astro';
-import { matchesFilter } from '../lib/catalogue';
 
 const heroFormat = { format: 'webp', quality: 78 } as const;
 const shareWidth = 1200;
@@ -23,20 +23,7 @@ const shareImage = {
 const almirahs = products.filter(({ categories }) => !categories.includes('storage'));
 const trunks = products.filter(({ categories }) => categories.includes('trunk'));
 const otherStorage = products.filter(({ categories }) => categories.includes('storage') && !categories.includes('trunk'));
-const styleFilters = [
-  { id: 'all', label: 'All styles' },
-  { id: 'two-door', label: 'Two-door' },
-  { id: 'three-door', label: 'Three-door' },
-  { id: 'five-door', label: 'Five-door' },
-  { id: 'mirror', label: 'With mirror' },
-  { id: 'dressing', label: 'Dressing' },
-];
-const widths = [...new Set(almirahs.flatMap(({ dimensions }) => dimensions ? [dimensions.values[0]] : []))]
-  .sort((left, right) => left - right);
-const widthFilters = [
-  { id: 'all', label: 'Any' },
-  ...widths.map((width) => ({ id: String(width), label: `${width}″` })),
-];
+
 ---
 
 <StorefrontLayout image={shareImage}>
@@ -94,7 +81,7 @@ const widthFilters = [
     </section>
     <section class="wrap custom-order" id="custom-order" aria-labelledby="custom-heading">
       <div><p class="leaf-label">Custom orders</p><h2 id="custom-heading">Tell us about your space</h2><p>Enter your measurements and storage needs to prepare a WhatsApp enquiry.</p></div>
-      <form id="custom-enquiry">
+      <details class="custom-form-panel"><summary>Request a custom size →</summary><form id="custom-enquiry">
         <div class="custom-measurements">
           <label>Width (inches)<input name="width" type="number" min="1" required placeholder="42"></label>
           <label>Depth (inches)<input name="depth" type="number" min="1" required placeholder="22"></label>
@@ -102,7 +89,7 @@ const widthFilters = [
         </div>
         <label>Storage needs<textarea name="needs" rows="2" placeholder="Hanging space, shelves, mirror…"></textarea></label>
         <button class="button button-green" type="submit">Enquire on WhatsApp</button>
-      </form>
+      </form></details>
     </section>
 
     <section class="wrap category-section"><div class="collection-heading"><h2>Explore by style</h2></div><div class="category-grid">{[{name:"Two-door almirahs",id:"two-door-steel-almirahs",image:"36-hero.webp"},{name:"Three-door almirahs",id:"three-door-steel-almirahs",image:"48-king.webp"},{name:"Mirror & dressing",id:"mirrored-steel-almirahs",image:"42-dressing.webp"},{name:"Trunks & storage",id:"steel-trunks-and-storage",image:"catalogue/steel-trunk-1150-b.webp"}].map(item => <a class="category-tile" href={`/collections/${item.id}/`}><img src={`/assets/${item.image}`} alt={item.name} loading="lazy"><strong>{item.name}</strong><span>View collection →</span></a>)}</div></section>
@@ -110,44 +97,9 @@ const widthFilters = [
       <div class="collection-heading">
         <h2 id="collection-heading">Find storage for your home</h2><p>Explore the range by style or width.</p>
       </div>
-      <div class="filter-bar" hidden>
-        <label class="model-search">Search models<input type="search" id="model-search" placeholder="Search by model name"></label>
-        <div class="filter-group style-filter-group" role="group" aria-labelledby="filter-style-label">
-          <span class="filter-label" id="filter-style-label">Style</span>
-          <div class="filters flex flex-wrap gap-[.45rem]">
-            {styleFilters.map(({ id, label }) => (
-              <button type="button" data-filter={id} aria-pressed={id === 'all' ? 'true' : 'false'}>
-                {label}
-                <span class="filter-count" aria-hidden="true">
-                  {almirahs.filter((product) => matchesFilter(product.categories.join(' '), id)).length}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div class="filter-group" role="group" aria-labelledby="filter-width-label">
-          <span class="filter-label" id="filter-width-label">Width</span>
-          <div class="filters width-filters flex flex-wrap gap-[.45rem]">
-            {widthFilters.map(({ id, label }) => (
-              <button type="button" data-width-filter={id} aria-label={id === 'all' ? 'Any width' : `${id} inches`} aria-pressed={id === 'all' ? 'true' : 'false'}>
-                {label}
-                <span class="filter-count" aria-hidden="true">
-                  {id === 'all' ? almirahs.length : almirahs.filter(({ dimensions }) => String(dimensions?.values[0]) === id).length}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div class="filter-results">
-          <p id="filter-status" role="status">{almirahs.length} models</p>
-          <button type="button" class="filter-clear" hidden>Clear filters</button>
-        </div>
-      </div>
+      <FilterBar models={almirahs} mode="home" />
       <div class="catalogue">
         {almirahs.map((product) => <ProductCard product={product} />)}
-      </div>
-      <div class="filter-empty" hidden>
-        <p>No almirahs match these filters.</p>
       </div>
     </section>
 
@@ -188,10 +140,14 @@ const widthFilters = [
 
 <script>
   import '../scripts/storefront';
+  import '../scripts/catalogue-filters';
 </script>
 
 <script>
   const customForm = document.querySelector<HTMLFormElement>('#custom-enquiry')!;
+  document.querySelector('a[href="#custom-order"]')?.addEventListener('click', () => {
+    document.querySelector<HTMLDetailsElement>('.custom-form-panel')!.open = true;
+  });
   customForm.addEventListener('submit', event => {
     event.preventDefault();
     const data = new FormData(customForm);

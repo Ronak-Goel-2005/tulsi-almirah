@@ -4,9 +4,10 @@ import { showroom } from '../data/showroom';
 
 interface Props {
   hindi?: boolean;
+  enquiryUrl?: string;
 }
 
-const { hindi = false } = Astro.props;
+const { hindi = false, enquiryUrl } = Astro.props;
 const home = Astro.url.pathname === '/' ? '' : '/';
 ---
 
@@ -45,4 +46,4 @@ const home = Astro.url.pathname === '/' ? '' : '/';
     </div>
   </div>
 </footer>
-<div class="mobile-contact-bar"><a class="button button-outline" href={`tel:${showroom.phone}`}>{hindi ? 'फ़ोन करें' : 'Call showroom'}</a><a class="button button-green" href={showroom.whatsapp}>WhatsApp</a></div>
+<div class="mobile-contact-bar"><a class="button button-outline" href={`tel:${showroom.phone}`}>{hindi ? 'फ़ोन करें' : 'Call showroom'}</a><a class="button button-green" href={enquiryUrl || showroom.whatsapp}>{enquiryUrl ? 'Ask about this model' : 'WhatsApp'}</a></div>
