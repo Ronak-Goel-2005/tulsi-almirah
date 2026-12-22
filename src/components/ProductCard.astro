@@ -35,6 +35,7 @@ const printedSize = dimensions && `${size} / ${dimensions.catalogueSuffix}`;
   <div class="product-image">
     <a class="product-photo-link" href={productPath(product.id)} aria-label={`View ${name} details`}><img src={`/${photo.src}`} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async"></a>
     {interiorPhoto && (
+      <span class="photo-view-status" data-photo-view hidden>Front view</span>
       <button class="preview-photo" type="button" data-preview-photo aria-pressed="false" hidden>Inside view</button>
     )}
   </div>

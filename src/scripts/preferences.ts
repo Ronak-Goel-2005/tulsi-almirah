@@ -110,7 +110,7 @@ function applyTheme() {
     button.setAttribute('aria-label', theme === 'dark' ? (language === 'hi' ? 'लाइट मोड' : 'Light mode') : (language === 'hi' ? 'डार्क मोड' : 'Dark mode'));
     button.title = button.getAttribute('aria-label')!;
   }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#293a30' : '#155d35');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#372e24' : '#fff8ef');
 }
 
 document.querySelectorAll<HTMLButtonElement>('button[data-language]').forEach(button => {
